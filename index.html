@@ -772,7 +772,7 @@ body{background:#8FD3FF}
       <button class="btn gray" onclick="showHelp()">게임 방법</button>
       <button class="btn gray" onclick="showDex()">증강 · 시너지 도감</button>
     </div>
-    <div class="ver">v25</div>
+    <div class="ver">v26</div>
   </div>
 
   <div id="lobby" class="screen">
@@ -786,7 +786,7 @@ body{background:#8FD3FF}
         <button class="btn gray" onclick="location.reload()">뒤로</button>
       </div>
       <div id="lobRoom" style="display:none;flex-direction:column;gap:12px">
-        <div class="codebox">방 코드 <b id="roomCode">-----</b> <button class="btn gray" onclick="copyCode()">복사</button></div>
+        <div class="codebox">방 코드 <b id="roomCode">-----</b> <button class="btn gray" onclick="copyCode()">🔗 초대 링크 복사</button></div>
         <div id="roomList"></div>
         <div id="hostCtl" style="display:none;flex-direction:column;gap:10px">
           <div class="opt">총 인원 (빈자리는 AI) <select id="optTotal"><option value="2">2명</option><option value="3">3명</option><option value="4" selected>4명</option></select></div>
@@ -2033,7 +2033,13 @@ function showRoom(){
   const sel=document.getElementById('optTotal');if(sel)[...sel.options].forEach(o=>o.disabled=+o.value<NET.lobby.length);
   if(sel&&+sel.value<NET.lobby.length)sel.value=String(NET.lobby.length);
 }
-function copyCode(){try{navigator.clipboard.writeText(NET.code);toast('방 코드 복사됨: '+NET.code)}catch(e){}}
+function inviteUrl(){const u=new URL(location.href);u.search='';u.hash='';const ps=new URLSearchParams(location.search).get('ps');if(ps)u.searchParams.set('ps',ps);u.searchParams.set('room',NET.code);return u.toString()}
+function copyCode(){const url=inviteUrl();const ok=()=>toast('초대 링크 복사됨! 친구에게 보내세요');
+  try{navigator.clipboard.writeText(url).then(ok,()=>{prompt('아래 링크를 복사하세요',url)})}catch(e){prompt('아래 링크를 복사하세요',url)}}
+// 초대 링크로 들어오면 바로 로비 참가 화면
+window.addEventListener('load',()=>{const c=new URLSearchParams(location.search).get('room');if(!c)return;
+  showLobby();const n=document.getElementById('nick');lobMsg(`📨 초대 링크로 들어왔어요 (방 ${c.toUpperCase()}) — 닉네임 입력 후 참가를 누르세요`);
+  if(n.value)setTimeout(()=>{if(confirm(`방 ${c.toUpperCase()}에 '${n.value}'(으)로 바로 참가할까요?`))joinRoom()},300);else n.focus()});
 async function joinRoom(){
   const code=(document.getElementById('joinCode').value||'').trim().toUpperCase();
   if(code.length<4){lobMsg('방 코드를 입력하세요');return}
