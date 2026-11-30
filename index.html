@@ -753,6 +753,15 @@ body{background:#8FD3FF}
 #menu .box .opt{grid-column:span 2}
 #menu .box .opt:nth-child(1),#menu .box .opt:nth-child(2){grid-column:span 1}
 #menu .box .btn.gold{grid-column:span 2;min-height:62px!important;font-size:26px!important}
+.cell .bgw.multi{gap:0;justify-content:center;align-items:flex-end}
+.cell .bgw.multi>*{margin:0 -6px}
+#center{gap:6px!important;padding-top:10px!important}
+#ctitle{font-size:38px!important}
+#ctitle::after{margin-top:3px!important}
+.rtext{font-size:21px!important}
+#dice{transform:scale(.78);margin:-12px 0!important}
+#log div *{opacity:1!important}
+#log div.imp span:not(.aug){color:var(--ink2)!important}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
@@ -772,7 +781,7 @@ body{background:#8FD3FF}
       <button class="btn gray" onclick="showHelp()">게임 방법</button>
       <button class="btn gray" onclick="showDex()">증강 · 시너지 도감</button>
     </div>
-    <div class="ver">v26</div>
+    <div class="ver">v27</div>
   </div>
 
   <div id="lobby" class="screen">
@@ -1721,7 +1730,7 @@ function renderCells(){
       if(SPECIAL_SVG[cell.t])h+=`<div class="sic">${SPECIAL_SVG[cell.t]}</div>`;
       else if(cell.t==='tour')h+=`<div class="sic">${BuildingGraphic({type:'landmark',cityName:cell.n,ownerColor:owner?owner.color:'#ced4da',size:36,animate:false})}</div>`;
       h+=`<div class="nm">${cell.n}</div>`;
-      if(cell.t==='land'&&owner&&c.level>0)h+=`<div class="bgw">${BuildingGraphic({type:BuildingGraphic.typeFromLevel(c.level),cityName:cell.n,ownerColor:owner.color,size:40,animate:grew})}</div>`;
+      if(cell.t==='land'&&owner&&c.level>0)h+=`<div class="bgw${c.level<4?' multi':''}">${c.level===4?BuildingGraphic({type:'landmark',cityName:cell.n,ownerColor:owner.color,size:44,animate:grew}):[1,2,3].filter(l=>l<=c.level).map(l=>BuildingGraphic({type:BuildingGraphic.typeFromLevel(l),cityName:cell.n,ownerColor:owner.color,size:[0,28,32,36][l],animate:grew&&l===c.level})).join('')}</div>`;
       if(cell.price){if(owner)h+=`<span class="toll${mx>1.05?' hot':''}">${won(toll)}${mx>1.05?`<span class="mx">×${(Math.round(mx*10)/10)}</span>`:''}</span>`;else h+=`<span class="price">${won(cell.price)}</span>`}
       if(i===29&&G.pot)h+=`<div class="price">기금 ${won(G.pot)}</div>`;
       if(G.fest===i)h+=`<div class="fest">🎉</div>`;
@@ -1828,6 +1837,7 @@ function partLoop(){
   ctx.globalAlpha=1;
   if(PART.length)requestAnimationFrame(partLoop);else{partRun=false;ctx.clearRect(0,0,1600,1000)}
 }
+let FX_LOCAL_BANNER=null;
 const FX={
   k(){return ANIM_SPEED*(FAST?0.35:1)},
   d(ms){return Math.max(1,ms*FX.k())},
@@ -1932,7 +1942,7 @@ const FX={
 };
 function tokPos(p){const r=FX.rect(cellEl(p.pos));const same=G.players.filter(q=>q.alive&&q.pos===p.pos);const k=Math.max(0,same.indexOf(p));
   const offs=same.length===1?[[0,0]]:same.length===2?[[-15,0],[15,0]]:same.length===3?[[-16,0],[16,0],[0,-22]]:[[-16,0],[16,0],[-16,-24],[16,-24]];
-  const off=offs[Math.min(k,offs.length-1)];return[Math.round(r.x+r.w/2-14+off[0]),Math.round(r.y+r.h-38+off[1])]}
+  const off=offs[Math.min(k,offs.length-1)];return[Math.round(r.x+r.w/2-14+off[0]),Math.round(r.y+r.h/2-6+off[1])]}
 function positionTokens(){G.players.forEach(p=>{const t=document.getElementById('tok'+p.id);if(!t)return;
   {const b=[];if(p.island)b.push('🏝️');if(p.skip)b.push('💩');if(p.cursed>=G.round)b.push('🐈‍⬛');if(p.boss>=G.round)b.push('👹');if(p.express)b.push('🚀');const bs=b.join('');if(t.dataset.b!==bs){t.dataset.b=bs;let e=t.querySelector('.tb');if(!e){e=document.createElement('span');e.className='tb';t.appendChild(e)}e.textContent=bs}}t.style.setProperty('--tc',p.color);t.classList.toggle('cur',p.id===G.turn&&!G.over&&p.alive);if(!p.alive){t.style.opacity=0;return}if(p._anim)return;const[x,y]=tokPos(p);if(p._tx!==x||p._ty!==y){t.style.transform=`translate(${x}px,${y}px)`;p._tx=x;p._ty=y}})}
 function tweenMoney(p,el){
@@ -2102,6 +2112,7 @@ function remoteReq(p,kind,payload,def){
   });
 }
 function installHostProxies(){
+  if(!FX_LOCAL_BANNER)FX_LOCAL_BANNER=FX.banner;
   ['dice','banner','splash','mini','vignette','coins','stamp','build','keyCard','hop','fly','wave','fireworks'].forEach(n=>{
     const o=FX[n];FX[n]=function(...a){sendState();bcast({t:'fx',n,a:a.map(encArg)});return o.apply(FX,a)};
   });
@@ -2203,7 +2214,7 @@ function ctrlChance(p){return Math.min(CTRL_CAP,CTRL_BASE+mods(p).ctrl)}
 /** 사람: 꾹 눌렀다 떼는 파워 게이지 (0~1 반환) */
 function rollPrompt(p,first,text,acts){
   return new Promise(res=>{
-    if(first&&isMe(p))FX.banner('내 차례!');
+    if(first&&isMe(p))(FX_LOCAL_BANNER||FX.banner).call(FX,'내 차례!');
     const ch=ctrlChance(p);
     const ticks=[2,3,4,5,6,7,8,9,10,11,12].map(n=>`<span>${n}</span>`).join('');
     document.getElementById('ptext').innerHTML=`<div class="rtext">${text}</div>
