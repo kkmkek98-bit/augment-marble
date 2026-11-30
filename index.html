@@ -138,6 +138,10 @@ body{background:#0b1020;font-family:'Pretendard','Malgun Gothic','Apple SD Gothi
 @keyframes prismMove{to{background-position:300% 0}}
 #splash .sub{position:absolute;left:600px;top:510px;font-size:30px;font-weight:800;color:#fff;background:rgba(26,20,64,.55);padding:4px 18px;border-radius:999px;white-space:nowrap}
 #splash .tg{position:absolute;left:600px;top:322px;font-size:20px;font-weight:900;padding:3px 14px;border-radius:999px;background:#1a1440;color:#fff}
+#minis{position:absolute;inset:0;pointer-events:none;z-index:110}
+.mini{position:absolute;display:flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;border-radius:999px;background:#fff;border:3px solid var(--pc);box-shadow:0 6px 18px rgba(26,20,64,.25);white-space:nowrap;font-weight:800;font-size:17px;color:#1a1440}
+.mini .mf{width:30px;height:30px}.mini .mn.G{color:#b07d00}.mini .mn.P{background:linear-gradient(90deg,#c13cff,#1aa3d4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.mini .ms{font-weight:700;color:#5b5577;font-size:15px}
 #banner{position:absolute;left:500px;top:420px;transform:translate(-50%,-50%);font-size:68px;font-weight:900;pointer-events:none;opacity:0;z-index:96;white-space:nowrap;color:#ffd54a;-webkit-text-stroke:3px #1a1440;paint-order:stroke;text-shadow:0 7px 0 #1a1440}
 #banner.warn{color:#ff6b6b}
 #banner.syn{color:#7dffb0;font-size:52px}
@@ -581,7 +585,7 @@ body{background:linear-gradient(160deg,#e7eeff 0%,#f6efff 45%,#fff3e6 100%)}
   <div id="augModal" class="modal"></div>
   <div id="infoModal" class="modal" onclick="if(event.target===this)this.classList.remove('on')"></div>
   <div id="endModal" class="modal"></div>
-  <div id="vig"></div><div id="keyfx"></div><div id="banner"></div><div id="splash"></div><canvas id="fx" width="1600" height="1000"></canvas><div id="toast"></div>
+  <div id="vig"></div><div id="keyfx"></div><div id="banner"></div><div id="splash"></div><div id="minis"></div><canvas id="fx" width="1600" height="1000"></canvas><div id="toast"></div>
   <div id="tip"></div>
 </div>
 
@@ -1577,6 +1581,16 @@ const FX={
     const dz=document.getElementById('dice');dz.classList.remove('land');void dz.offsetWidth;dz.classList.add('land');
   },
 
+  mini(p,name,tier,sub){
+    const box=document.getElementById('minis'),card=cardEl(p);if(!box||!card||!p)return Promise.resolve();
+    const r=FX.rect(card);const n=box.querySelectorAll('.mini').length;
+    const el=document.createElement('div');el.className='mini';el.style.setProperty('--pc',p.color);
+    el.innerHTML=`<div class="mf">${tokFace(p)}</div><span class="mn ${tier||'S'}">${escH(name)}</span>${sub?`<span class="ms">${escH(sub)}</span>`:''}`;
+    el.style.left=(r.x+r.w+8)+'px';el.style.top=(r.y+8+(n%3)*44)+'px';box.appendChild(el);
+    if(el.offsetLeft+el.offsetWidth>1590){el.style.left=(r.x-el.offsetWidth-8)+'px'}
+    el.animate([{opacity:0,transform:'translateX(-24px) scale(.8)'},{opacity:1,transform:'none',offset:.15},{opacity:1,transform:'none',offset:.8},{opacity:0,transform:'translateY(-14px)'}],{duration:FX.d(2000),easing:'ease-out',fill:'forwards'}).finished.catch(()=>{}).then(()=>el.remove());
+    return Promise.resolve();
+  },
   _sq:Promise.resolve(),
   splash(p,name,tier,sub){
     const run=async()=>{
@@ -1816,7 +1830,7 @@ function remoteReq(p,kind,payload,def){
   });
 }
 function installHostProxies(){
-  ['dice','banner','splash','vignette','coins','stamp','build','keyCard','hop','fly','wave','fireworks'].forEach(n=>{
+  ['dice','banner','splash','mini','vignette','coins','stamp','build','keyCard','hop','fly','wave','fireworks'].forEach(n=>{
     const o=FX[n];FX[n]=function(...a){sendState();bcast({t:'fx',n,a:a.map(encArg)});return o.apply(FX,a)};
   });
   ['log','toast','floatAt','shakeBoard','flashCell','say'].forEach(n=>{const o=window[n];window[n]=function(...a){bcast({t:'call',n,a});return o.apply(null,a)}});
@@ -2219,8 +2233,11 @@ function augNames(p,key){return p.augs.map(id=>AUGS[id]).filter(a=>a.m[key]&&!(a
 function proc(p,name,sub,wait){
   const a=augBy(x=>x.n===name);const t=a?a.t:'S';
   log(`✨ ${pname(p)} <span class="aug ${t}">${name}</span> 발동${sub?' — '+sub:''}`);
+  if(!BIG_PROC.has(name)){FX.mini(p,name,t,sub||'');return Promise.resolve()}
   const pr=FX.splash(p,name,t,sub||'');return wait?pr:Promise.resolve();
 }
+/** 큰 화면 연출을 쓰는 드문 패시브 (나머지 잦은 패시브는 카드 옆 작은 팝업) */
+const BIG_PROC=new Set(['반사 거울','불사조','승리 취소','천사 카드','은행 털이','경매 사냥꾼','꼴찌의 반란','탈옥 전문가','정시 출근','행운의 부적','주사위의 신','재건축','인수 할인권','철통 등기','방어막 돔','말 잡기','감옥장']);
 function procKey(p,key,sub,wait){const ns=augNames(p,key);if(ns.length)return proc(p,ns.join(' + '),sub,wait);return Promise.resolve()}
 function isFort(i){const o=G.cells[i].owner;return o>=0&&mods(G.players[o]).fort}
 function leaderOf(){return alive().reduce((a,b)=>asset(a)>=asset(b)?a:b)}
