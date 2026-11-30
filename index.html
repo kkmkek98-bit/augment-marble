@@ -772,7 +772,7 @@ body{background:#8FD3FF}
       <button class="btn gray" onclick="showHelp()">게임 방법</button>
       <button class="btn gray" onclick="showDex()">증강 · 시너지 도감</button>
     </div>
-    <div class="ver">v24</div>
+    <div class="ver">v25</div>
   </div>
 
   <div id="lobby" class="screen">
@@ -2268,7 +2268,7 @@ function actAvail(p,k){
   if(k==='pull')return opp&&myLands(p).length>0;
   if(k==='bomb')return oppLands(p,c=>c.level>0&&c.level<4).length>0;
   if(k==='quake')return oppLands(p,c=>c.level>0&&c.level<4).length>0;
-  if(k==='steal')return alive().some(q=>q!==p&&q.augs.some(id=>AUGS[id].t!=='P'&&!AUGS[id].m.conv));
+  if(k==='steal')return alive().some(q=>q!==p&&q.augs.some(id=>AUGS[id].t!=='P'&&!AUGS[id].m.conv&&!p.augs.includes(id)));
   if(k==='clone')return alive().some(q=>q!==p&&q.augs.some(id=>!AUGS[id].m.conv&&!p.augs.includes(id)));
   if(k==='assetswap')return alive().some(q=>q!==p&&q.cash>p.cash);
   if(k==='rewind')return p.lastPos!=null&&p.lastPos!==p.pos;
@@ -2411,7 +2411,7 @@ async function useActive(p,k){
     const top=leaderOf();const v=Math.round(top.cash*0.3);spend();top.cash-=v;G.pot+=v;await S(`${top.name} 현금 ${won(v)} → 복지기금`);FX.coins(cardEl(top),cellEl(16),v);render();return null;
   }
   if(k==='steal'||k==='clone'){
-    const ok=id=>k==='steal'?(AUGS[id].t!=='P'&&!AUGS[id].m.conv):(!AUGS[id].m.conv&&!p.augs.includes(id));
+    const ok=id=>!p.augs.includes(id)&&(k==='steal'?(AUGS[id].t!=='P'&&!AUGS[id].m.conv):!AUGS[id].m.conv);
     const tg=await pickOpp(p,`${nm} — 대상을 고르세요`,q=>q.augs.some(ok));if(!tg)return null;
     const pool=tg.augs.filter(ok);let id;
     if(p.human)id=await ask(`${nm} — 어떤 증강?`,pool.map(x=>({label:AUGS[x].n,v:x})));else id=pool.sort((a,b)=>tierVal(AUGS[b].t)-tierVal(AUGS[a].t))[0];
