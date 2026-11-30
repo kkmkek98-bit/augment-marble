@@ -705,7 +705,8 @@ body{background:#8FD3FF}
 /* 미니 팝업 */
 .mini{border-width:3px!important;box-shadow:0 0 0 2px var(--ink),0 4px 0 2px var(--ink)!important}
 /* 증강 선택 모달: 부채꼴 */
-.awrap:nth-child(1){rotate:-7deg;translate:0 22px}.awrap:nth-child(3){rotate:7deg;translate:0 22px}
+.awrap{rotate:none!important;translate:none!important}
+.awrap:hover .ain.open{transform:translateY(-12px) scale(1.04)!important}
 .modal{background:radial-gradient(circle at 50% 40%,rgba(124,200,255,.55),rgba(20,30,70,.82))!important}
 /* 배너·스플래시 텍스트 폰트 */
 #banner,#splash .nm,#splash .who{font-family:var(--disp)!important;font-weight:400!important}
@@ -781,7 +782,7 @@ body{background:#8FD3FF}
       <button class="btn gray" onclick="showHelp()">게임 방법</button>
       <button class="btn gray" onclick="showDex()">증강 · 시너지 도감</button>
     </div>
-    <div class="ver">v27</div>
+    <div class="ver">v28</div>
   </div>
 
   <div id="lobby" class="screen">
