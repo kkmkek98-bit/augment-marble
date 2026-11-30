@@ -805,6 +805,23 @@ body{background:#8FD3FF}
 .lpop.chance{background:linear-gradient(#FFF9DB,#FFD43B)}
 .lpop.danger{background:linear-gradient(#FFF5F5,#FF8787)}
 .lpop.fest{background:linear-gradient(#FFF0F6,#F783AC)}
+
+/* ===== v34 네모 보드 고급화: 금테 + 나무 받침 + 서 있는 3D 건물 ===== */
+#boardWrap{transform:rotateX(16deg) scale(.93)!important;transform-origin:50% 100%!important;top:-22px!important}
+#board{transform-style:preserve-3d;
+  box-shadow:0 0 0 5px #2B2140,0 0 0 11px #E8B84A,0 0 0 13px #fff3bf,0 0 0 17px #C8912B,0 0 0 20px #2B2140,
+    0 10px 0 20px #9a6a32,0 20px 0 20px #6b4420,0 22px 0 22px #2B2140,0 40px 50px 22px rgba(20,30,60,.45)!important}
+#board::before{content:'';position:absolute;inset:-11px;border-radius:30px;pointer-events:none;
+  background:repeating-linear-gradient(90deg,transparent 0 46px,rgba(255,255,255,.55) 46px 50px,transparent 50px 96px);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;padding:6px;opacity:.6}
+#board .cell{transform-style:preserve-3d}
+/* 건물: 판에서 일어선 입체 (보드 기울기만큼 반대로 세움) */
+#board .cell .bgw{transform-origin:50% 100%;transform:rotateX(-16deg) translateZ(1px) scale(1.05)!important;margin-top:-10px!important}
+#board .cell .bgw.lmk{transform:rotateX(-16deg) translateZ(1px) scale(1.2)!important;margin-top:-18px!important}
+#board .cell .bgw::after{content:'';position:absolute;left:12%;right:12%;bottom:-3px;height:8px;border-radius:50%;background:rgba(43,33,64,.35);transform:rotateX(16deg);z-index:-1}
+#board .cell .nm{transform:translateZ(4px)}
+#board .cell .toll,#board .cell .price{transform:translateZ(4px)}
+#center #ctitle{display:none!important}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
@@ -824,7 +841,7 @@ body{background:#8FD3FF}
       <button class="btn gray" onclick="showHelp()">게임 방법</button>
       <button class="btn gray" onclick="showDex()">증강 · 시너지 도감</button>
     </div>
-    <div class="ver">v32</div>
+    <div class="ver">v34</div>
   </div>
 
   <div id="lobby" class="screen">
