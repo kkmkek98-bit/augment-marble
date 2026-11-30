@@ -890,6 +890,14 @@ body{background:#8FD3FF}
 .sumchip.act{background:#FFF3BF}
 .wchip.more{cursor:pointer;background:#fff}
 #board .cell .onum{position:absolute;left:3px;bottom:4px;z-index:6;font-style:normal;width:20px;height:20px;border-radius:50%;background:var(--pc);color:#fff;border:2px solid #2B2140;font-size:12px;font-weight:900;line-height:16px;text-align:center;box-shadow:0 2px 0 #2B2140}
+
+/* v38 칸 글씨 한 줄 고정 */
+#board .cell .nm,#board .cell .toll,#board .cell .price,#board .cell .band{white-space:nowrap!important;overflow:visible}
+#board .cell .toll,#board .cell .price{display:inline-block;max-width:none;padding:1px 7px!important;letter-spacing:-.3px;font-size:17px!important}
+#board .cell .toll .mx{display:none!important}
+#board .cell .toll.hot::before{content:''!important;margin:0!important}
+#board .cell .nm{font-size:22px!important}
+#board .cell.tour.owned .nm,#board .cell.owned.tour .nm{color:#fff!important;-webkit-text-stroke:4px #2B2140!important;paint-order:stroke}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
@@ -909,7 +917,7 @@ body{background:#8FD3FF}
       <button class="btn gray" onclick="showHelp()">게임 방법</button>
       <button class="btn gray" onclick="showDex()">증강 · 시너지 도감</button>
     </div>
-    <div class="ver">v37</div>
+    <div class="ver">v38</div>
   </div>
 
   <div id="lobby" class="screen">
@@ -1831,6 +1839,7 @@ function render(){
   renderCells();positionTokens();renderPlayers();
   {const b=document.getElementById('board');if(b)b.classList.toggle('picking',!!G.pickSet)}
   try{renderAlerts()}catch(e){}
+  try{fitCellText()}catch(e){}
   try{trackAssets();G.players.forEach(q=>{const el=cardEl(q);if(!el)return;const r=q.alive&&riskOf(q)>q.cash;el.classList.toggle('risk',r);let b=el.querySelector('.riskTag');if(r&&!b){b=document.createElement('span');b.className='riskTag';b.textContent='⚠ 파산 위험';el.querySelector('.top').appendChild(b)}else if(!r&&b)b.remove()})}catch(e){}
   const cp=cur(),pct=Math.min(100,(G.round-1)/G.limit*100);
   const me=G.players.find(q=>isMe(q));
@@ -2746,6 +2755,13 @@ function assetChart(){
   const X=k=>20+k*(W-40)/Math.max(1,H.length-1),Y=v=>Ht-20-v/mx*(Ht-40);
   const lines=G.players.map((p,j)=>`<polyline points="${H.map((r,k)=>X(k)+','+Y(r[j])).join(' ')}" fill="none" stroke="${p.color}" stroke-width="4" stroke-linejoin="round"/><circle cx="${X(H.length-1)}" cy="${Y(H[H.length-1][j])}" r="5" fill="${p.color}" stroke="#2B2140" stroke-width="2"/>`).join('');
   return `<svg viewBox="0 0 ${W} ${Ht}" style="width:100%;max-width:560px;background:#fff;border:3px solid #2B2140;border-radius:14px"><text x="20" y="16" font-size="12" fill="#2B2140" font-weight="800">총자산 변화 (라운드별)</text>${lines}</svg>`;
+}
+/** 칸 글씨가 두 줄로 꺾이지 않게: 넘치면 글자 크기를 줄여 한 줄에 맞춤 */
+function fitCellText(){
+  for(let i=0;i<N;i++){const d=cellEl(i);if(!d||d._fitKey===CELLCACHE[i])continue;d._fitKey=CELLCACHE[i];
+    const W=d.clientWidth-8;
+    d.querySelectorAll('.nm,.toll,.price,.band').forEach(el=>{el.style.fontSize='';let fs=parseFloat(getComputedStyle(el).fontSize),n=0;
+      while(el.scrollWidth>W&&fs>10&&n<14){fs-=1;el.style.fontSize=fs+'px';n++}})}
 }
 // ================= 증강 발동 연출 =================
 function augBy(f){return AUGS.find(f)}
