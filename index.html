@@ -822,6 +822,37 @@ body{background:#8FD3FF}
 #board .cell .nm{transform:translateZ(4px)}
 #board .cell .toll,#board .cell .price{transform:translateZ(4px)}
 #center #ctitle{display:none!important}
+/* ===== v35 가독성 대정리 ===== */
+.lpop{font-size:17px!important;padding:7px 18px!important;border-width:3px!important;box-shadow:0 4px 0 #2B2140!important;line-height:1.3!important;white-space:nowrap}
+.lpop br{display:none}.lpop b::after{content:' '}
+#cinfo .rankbox,#potline .chip.mine{display:none!important}
+#cinfo{padding:6px 12px!important}
+.nextpick{font-size:14px!important;color:#2B2140!important;font-weight:800}
+#board .cell:not(.tour):not(.special):not(.corner){background:color-mix(in srgb,var(--gc) 28%,#fff)!important}
+#board .cell.owned:not(.special):not(.corner){background:linear-gradient(180deg,color-mix(in srgb,var(--oc) 70%,#fff),var(--oc))!important;border:3px solid #2B2140!important}
+#board .cell.owned::after{display:none}
+#board .cell.owned .nm{color:#fff!important;-webkit-text-stroke:4px #2B2140!important;paint-order:stroke}
+#board .cell .nm{font-size:22px!important;letter-spacing:-.5px}
+#board .cell .price{background:#fff!important;color:#495057!important;font-size:17px!important}
+#board .cell.owned .toll{background:#fff!important;color:#E03131!important;border:2.5px solid #2B2140!important;font-size:18px!important;text-shadow:none!important}
+#board .cell.owned.mine .toll{color:#2B2140!important}
+#board .cell.owned.mine::before{content:'⭐';position:absolute;right:2px;top:20px;font-size:18px;z-index:6;filter:drop-shadow(0 1px 0 #2B2140)}
+#board .cell .toll::after{display:none!important}
+#board .cell .flag{display:none!important}
+#board .cell .bgw{margin-top:-6px!important}
+#tokLayer .tok{width:40px!important;height:44px!important}
+.riskb{position:absolute;transform:translate(-50%,-50%);z-index:60;padding:2px 8px;border-radius:10px;background:#FF6B6B;color:#fff;font-weight:900;font-size:17px;border:2.5px solid #2B2140;box-shadow:0 3px 0 #2B2140;white-space:nowrap;pointer-events:none}
+.riskb.big{background:#C92A2A;animation:wpulse .5s infinite alternate}
+.pcard .meta{display:none!important}
+.pcard .augs{padding:4px 10px 6px!important;display:flex;flex-wrap:wrap;gap:3px}
+.pcard .aug{font-size:12.5px!important;padding:1px 7px!important;margin:0!important}
+.pcard .top{padding:4px 12px!important}
+.pcard .pav{width:44px!important;height:44px!important;margin:-2px 0 -6px!important}
+.pcard{position:relative}
+.mflt{position:absolute;right:16px;top:44px;z-index:20;font-family:var(--disp);font-size:30px;padding:0 10px;border-radius:12px;border:3px solid #2B2140;box-shadow:0 3px 0 #2B2140;pointer-events:none}
+.mflt.up{background:#B2F2BB;color:#2B8A3E}.mflt.down{background:#FFE3E3;color:#C92A2A}
+#log div.minor{display:none!important}
+.gch,#log div,.lfilt button,.chip{color:#2B2140!important}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
@@ -841,7 +872,7 @@ body{background:#8FD3FF}
       <button class="btn gray" onclick="showHelp()">게임 방법</button>
       <button class="btn gray" onclick="showDex()">증강 · 시너지 도감</button>
     </div>
-    <div class="ver">v34</div>
+    <div class="ver">v35</div>
   </div>
 
   <div id="lobby" class="screen">
@@ -1773,7 +1804,7 @@ function renderCells(){
     const d=cellEl(i),c=G.cells[i];
     const owner=c.owner>=0?G.players[c.owner]:null;
     let cls='cell';if(i%8===0)cls+=' corner';else if(cell.t==='tour')cls+=' tour';else if(cell.t!=='land')cls+=' special';
-    if(owner)cls+=' owned';
+    if(owner)cls+=' owned';if(owner&&isMe(owner))cls+=' mine';
     if(G.pickSet&&G.pickSet.includes(i))cls+=' pickable';
     const toll=(cell.price&&owner)?baseToll(i):0;
     const isBH=!!(G.blackhole&&G.blackhole.i===i&&c.owner===G.blackhole.owner);
@@ -1858,7 +1889,7 @@ document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closes
 function showTip(e,h){const t=document.getElementById('tip');t.innerHTML=h;t.style.display='block';const st=document.getElementById('stage').getBoundingClientRect();const s=st.width/1600;let x=(e.clientX-st.left)/s+14,y=(e.clientY-st.top)/s+14;if(x>1290)x-=320;if(y>880)y-=130;t.style.left=x+'px';t.style.top=y+'px'}
 function hideTip(){document.getElementById('tip').style.display='none'}
 function logFilter(b,k){const l=document.getElementById('log');l.classList.remove('f-mine','f-aug');if(k)l.classList.add('f-'+k);b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}
-function log(s){const l=document.getElementById('log');const d=document.createElement('div');d.innerHTML=s;d.className='new'+(/⚔️|🗼|☠️|프리즘|💖/.test(s)?' imp':'');d.querySelectorAll('.aug:not([data-aid])').forEach(x=>{const a=AUGS.find(z=>z.n===x.textContent.trim());if(a)x.dataset.aid=a.id});try{const me=G&&G.players.find(q=>isMe(q));if(me&&s.includes(pname(me)))d.className+=' mine';if(/class="aug|⚡|✨/.test(s))d.className+=' augl'}catch(e){}l.prepend(d);while(l.children.length>80)l.lastChild.remove()}
+function log(s){const l=document.getElementById('log');const d=document.createElement('div');d.innerHTML=s;d.className='new'+(/⚔️|🗼|☠️|프리즘|💖/.test(s)?' imp':'');d.querySelectorAll('.aug:not([data-aid])').forEach(x=>{const a=AUGS.find(z=>z.n===x.textContent.trim());if(a)x.dataset.aid=a.id});if(/새로고침|패스|생각 중|자금 부족|구매 자금/.test(s))d.className+=' minor';try{const me=G&&G.players.find(q=>isMe(q));if(me&&s.includes(pname(me)))d.className+=' mine';if(/class="aug|⚡|✨/.test(s))d.className+=' augl'}catch(e){}l.prepend(d);while(l.children.length>80)l.lastChild.remove()}
 function floatAt(i,txt,col){txt=String(txt).replace(/^([+-])(\d+)$/,(m,g,n)=>g+won(+n));
   const d=document.getElementById('cell'+i);if(!d)return;const st=document.getElementById('stage').getBoundingClientRect(),r=d.getBoundingClientRect(),s=st.width/1600;
   const f=document.createElement('div');f.className='float';f.textContent=txt;f.style.color=col;f.style.left=((r.left-st.left)/s+r.width/s/2-40)+'px';f.style.top=((r.top-st.top)/s+20)+'px';
@@ -2005,13 +2036,14 @@ const FX={
 };
 function tokPos(p){const r=FX.rect(cellEl(p.pos));const same=G.players.filter(q=>q.alive&&q.pos===p.pos);const k=Math.max(0,same.indexOf(p));
   const offs=same.length===1?[[0,0]]:same.length===2?[[-15,0],[15,0]]:same.length===3?[[-16,0],[16,0],[0,-22]]:[[-16,0],[16,0],[-16,-24],[16,-24]];
-  const off=offs[Math.min(k,offs.length-1)];return[Math.round(r.x+r.w/2-14+off[0]),Math.round(r.y+r.h/2-6+off[1])]}
+  const off=offs[Math.min(k,offs.length-1)];return[Math.round(r.x+r.w/2-14+off[0]),Math.round(r.y+r.h*0.66-14+off[1]*0.6)]}
 function positionTokens(){G.players.forEach(p=>{const t=document.getElementById('tok'+p.id);if(!t)return;
   {const b=[];if(p.island)b.push('🏝️');if(p.skip)b.push('💩');if(p.cursed>=G.round)b.push('🐈‍⬛');if(p.boss>=G.round)b.push('👹');if(p.express)b.push('🚀');const bs=b.join('');if(t.dataset.b!==bs){t.dataset.b=bs;let e=t.querySelector('.tb');if(!e){e=document.createElement('span');e.className='tb';t.appendChild(e)}e.textContent=bs}}t.style.setProperty('--tc',p.color);t.classList.toggle('cur',p.id===G.turn&&!G.over&&p.alive);if(!p.alive){t.style.opacity=0;return}if(p._anim)return;const[x,y]=tokPos(p);if(p._tx!==x||p._ty!==y){t.style.transform=`translate(${x}px,${y}px)`;p._tx=x;p._ty=y}})}
 function tweenMoney(p,el){
   const target=p.cash;
   if(p._shown===undefined){p._shown=target;p._tgt=target;el.textContent='💰 '+won(target);return}
   if(p._tgt===target)return;const from=p._shown;p._tgt=target;
+  {const dlt=target-(p._lastBig??from);p._lastBig=target;if(Math.abs(dlt)>=30){const card=el.closest('.pcard');if(card){const f=document.createElement('div');f.className='mflt '+(dlt>0?'up':'down');f.textContent=(dlt>0?'+':'-')+won(Math.abs(dlt));card.appendChild(f);f.animate([{opacity:0,transform:'translateY(8px) scale(.7)'},{opacity:1,transform:'none',offset:.15},{opacity:1,offset:.75},{opacity:0,transform:'translateY(-18px)'}],{duration:1800,fill:'forwards'}).finished.catch(()=>{}).then(()=>f.remove())}}}
   el.classList.remove('up','down');void el.offsetWidth;el.classList.add(target>from?'up':'down');
   const t0=performance.now(),dur=FX.d(650);
   const step=now=>{if(p._tgt!==target)return;const q=Math.min(1,(now-t0)/dur);p._shown=Math.round(from+(target-from)*(1-Math.pow(1-q,3)));el.textContent='💰 '+won(p._shown);if(q<1)requestAnimationFrame(step)};
@@ -2292,17 +2324,19 @@ function rollPrompt(p,first,text,acts){
     const bb=document.getElementById('pbtns');bb.innerHTML='';
     let aimed=-1;const clearAim=()=>{if(aimed>=0){const c=cellEl(aimed);if(c)c.classList.remove('aim')}aimed=-1};
     const gch=document.querySelector('#ptext .gch');
-    if(acts&&acts.length){const ab=document.createElement('div');ab.className='actbar';acts.forEach(a=>{const b=document.createElement('button');b.className='btn';b.innerHTML='⚡ '+a.label;b.onclick=()=>{if(done||holding)return;done=true;clearAim();window.removeEventListener('pointerup',end);window.removeEventListener('keyup',ku);window.removeEventListener('keydown',kd);bb.innerHTML='';document.getElementById('ptext').innerHTML='';res({act:a.v})};ab.appendChild(b)});bb.appendChild(ab)}
+    if(acts&&acts.length){const ab=document.createElement('div');ab.className='actbar';acts.forEach(a=>{const b=document.createElement('button');b.className='btn';b.innerHTML='⚡ '+a.label;b.onclick=()=>{if(done||holding)return;done=true;clearAim();clearRisk();window.removeEventListener('pointerup',end);window.removeEventListener('keyup',ku);window.removeEventListener('keydown',kd);bb.innerHTML='';document.getElementById('ptext').innerHTML='';res({act:a.v})};ab.appendChild(b)});bb.appendChild(ab)}
     const aim=pw=>{const n=2+Math.round(pw*10),i=(p.pos+n)%N,cell=CELLS[i],c=G.cells[i];
       let st=cell.t==='land'||cell.t==='tour'?(c.owner<0?`빈 땅 ${won(buyCost(p,i))}`:c.owner===p.id?'내 땅':`${G.players[c.owner].name} 땅 · 통행료 ${won(baseToll(i))}`):'';
       if(gch)gch.innerHTML=`🎯 컨트롤 <b>${ch}%</b> · 성공하면 <b>${n}</b>칸 → <b>${cell.n}</b>${st?' ('+st+')':''}`;
       if(aimed!==i){clearAim();const el=cellEl(i);if(el){el.style.setProperty('--aimc',p.color);el.classList.add('aim')}aimed=i}};
+    const riskEls=[];for(let k=2;k<=12;k++){const i=(p.pos+k)%N,c=G.cells[i];if(c.owner>=0&&c.owner!==p.id){const t=baseToll(i);const el=cellEl(i);if(el&&t>0){const r=FX.rect(el);const b=document.createElement('div');b.className='riskb'+(t>=p.cash*0.5?' big':'');b.textContent='-'+won(t);b.style.left=(r.x+r.w/2)+'px';b.style.top=(r.y+r.h*0.42)+'px';STAGE().appendChild(b);riskEls.push(b)}}}
+    const clearRisk=()=>{riskEls.forEach(b=>b.remove());riskEls.length=0};
     const btn=document.createElement('button');btn.className='btn gold rollbtn';btn.innerHTML='🎲 꾹 눌렀다 떼서 굴리기';bb.appendChild(btn);
     const fill=document.querySelector('#ptext .gfill'),mark=document.querySelector('#ptext .gmark');
     let power=0,raf=0,t0=0,holding=false,done=false;
     const loop=now=>{const ph=((now-t0)/1100)%2;power=ph<1?ph:2-ph;aim(power);fill.style.transform=`scaleX(${power.toFixed(3)})`;mark.style.transform=`translateX(${(power*100).toFixed(1)}%)`;raf=requestAnimationFrame(loop)};
     const start=e=>{if(done||holding)return;if(e)e.preventDefault();holding=true;btn.classList.add('hold');t0=performance.now();raf=requestAnimationFrame(loop)};
-    const end=()=>{if(!holding||done)return;done=true;cancelAnimationFrame(raf);clearAim();btn.classList.remove('hold');
+    const end=()=>{if(!holding||done)return;done=true;cancelAnimationFrame(raf);clearAim();clearRisk();btn.classList.remove('hold');
       window.removeEventListener('pointerup',end);window.removeEventListener('keyup',ku);window.removeEventListener('keydown',kd);
       setTimeout(()=>{bb.innerHTML='';document.getElementById('ptext').innerHTML='';res(Math.max(0,Math.min(1,power)))},180)};
     const kd=e=>{if(e.target&&e.target.tagName==='INPUT')return;if(e.code==='Space'&&!e.repeat){start(e)}};
@@ -2600,8 +2634,8 @@ function monoThreats(){
   return out;
 }
 let MONO_SEEN=new Set(),FEST_SEEN=-1;
-function localPop(html,cls){const st=document.getElementById('stage');if(!st)return;const n=st.querySelectorAll('.lpop').length;const d=document.createElement('div');d.className='lpop '+(cls||'');d.innerHTML=html;d.style.top=(110+n*96)+'px';st.appendChild(d);
-  d.animate([{opacity:0,transform:'translate(-50%,-30px) scale(.8)'},{opacity:1,transform:'translate(-50%,0) scale(1)',offset:.12},{opacity:1,transform:'translate(-50%,0) scale(1)',offset:.85},{opacity:0,transform:'translate(-50%,-10px)'}],{duration:3600,fill:'forwards'}).finished.catch(()=>{}).then(()=>d.remove())}
+function localPop(html,cls){const st=document.getElementById('stage');if(!st)return;const n=st.querySelectorAll('.lpop').length;const d=document.createElement('div');d.className='lpop '+(cls||'');d.innerHTML=html;d.style.top=(118+n*54)+'px';st.appendChild(d);
+  d.animate([{opacity:0,transform:'translate(-50%,-30px) scale(.8)'},{opacity:1,transform:'translate(-50%,0) scale(1)',offset:.12},{opacity:1,transform:'translate(-50%,0) scale(1)',offset:.85},{opacity:0,transform:'translate(-50%,-10px)'}],{duration:2600,fill:'forwards'}).finished.catch(()=>{}).then(()=>d.remove())}
 function festMult(i){const c=G.cells[i];if(c.owner<0)return 2;const m=mods(G.players[c.owner]);return 2+m.festX+(m.festFan?0.5:0)}
 function renderAlerts(){
   const ce=document.getElementById('center');if(!ce)return;
