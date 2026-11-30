@@ -763,6 +763,12 @@ body{background:#8FD3FF}
 #dice{transform:scale(.78);margin:-12px 0!important}
 #log div *{opacity:1!important}
 #log div.imp span:not(.aug){color:var(--ink2)!important}
+/* v29 건물 가시성 */
+#board .cell .bgw{height:46px!important;margin:-4px 0 -2px!important;overflow:visible;position:relative;z-index:3;
+  filter:drop-shadow(1.5px 0 0 #2B2140) drop-shadow(-1.5px 0 0 #2B2140) drop-shadow(0 1.5px 0 #2B2140) drop-shadow(0 -1.5px 0 #2B2140) drop-shadow(0 4px 0 rgba(43,33,64,.45))!important}
+#board .cell .bgw.multi>*{margin:0 -9px!important}
+#board .cell .bgw:not(.multi){margin-top:-12px!important}
+#board .cell .bgw svg{overflow:visible}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
@@ -782,7 +788,7 @@ body{background:#8FD3FF}
       <button class="btn gray" onclick="showHelp()">게임 방법</button>
       <button class="btn gray" onclick="showDex()">증강 · 시너지 도감</button>
     </div>
-    <div class="ver">v28</div>
+    <div class="ver">v29</div>
   </div>
 
   <div id="lobby" class="screen">
@@ -1731,7 +1737,7 @@ function renderCells(){
       if(SPECIAL_SVG[cell.t])h+=`<div class="sic">${SPECIAL_SVG[cell.t]}</div>`;
       else if(cell.t==='tour')h+=`<div class="sic">${BuildingGraphic({type:'landmark',cityName:cell.n,ownerColor:owner?owner.color:'#ced4da',size:36,animate:false})}</div>`;
       h+=`<div class="nm">${cell.n}</div>`;
-      if(cell.t==='land'&&owner&&c.level>0)h+=`<div class="bgw${c.level<4?' multi':''}">${c.level===4?BuildingGraphic({type:'landmark',cityName:cell.n,ownerColor:owner.color,size:44,animate:grew}):[1,2,3].filter(l=>l<=c.level).map(l=>BuildingGraphic({type:BuildingGraphic.typeFromLevel(l),cityName:cell.n,ownerColor:owner.color,size:[0,28,32,36][l],animate:grew&&l===c.level})).join('')}</div>`;
+      if(cell.t==='land'&&owner&&c.level>0)h+=`<div class="bgw${c.level<4?' multi':''}">${c.level===4?BuildingGraphic({type:'landmark',cityName:cell.n,ownerColor:owner.color,size:60,animate:grew}):[1,2,3].filter(l=>l<=c.level).map(l=>BuildingGraphic({type:BuildingGraphic.typeFromLevel(l),cityName:cell.n,ownerColor:owner.color,size:[0,36,42,48][l],animate:grew&&l===c.level})).join('')}</div>`;
       if(cell.price){if(owner)h+=`<span class="toll${mx>1.05?' hot':''}">${won(toll)}${mx>1.05?`<span class="mx">×${(Math.round(mx*10)/10)}</span>`:''}</span>`;else h+=`<span class="price">${won(cell.price)}</span>`}
       if(i===29&&G.pot)h+=`<div class="price">기금 ${won(G.pot)}</div>`;
       if(G.fest===i)h+=`<div class="fest">🎉</div>`;
