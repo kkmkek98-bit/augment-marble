@@ -957,6 +957,37 @@ body{background:#8FD3FF}
 #board .cell .bld3 svg{overflow:visible}
 #board .cell .bld3 .b1{order:1}#board .cell .bld3 .b2{order:2;z-index:1}#board .cell .bld3 .b3{order:3}
 #board .cell .bgw.lmk{height:46px!important;margin:-6px 0 -2px!important}
+
+/* ===== v43 건설 창 ===== */
+#pbtns .btn.bmh{display:none!important}
+#prompt:has(.bmodal){padding:0!important;background:transparent!important;border:none!important;box-shadow:none!important;min-height:0!important}
+#prompt:has(.bmodal)::before,#prompt:has(.bmodal)::after{display:none}
+.bmodal{width:560px;background:linear-gradient(#FFF3BF,#FFE066);border:4px solid #2B2140;border-radius:22px;box-shadow:0 8px 0 #2B2140,0 18px 40px rgba(0,0,0,.35);padding:0 14px 12px;color:#2B2140;text-align:center;animation:bmIn .28s cubic-bezier(.3,1.5,.5,1)}
+@keyframes bmIn{from{transform:scale(.7);opacity:0}}
+.bm-head{position:relative;margin:0 -14px 10px;padding:8px 0;background:linear-gradient(#FFD43B,#FAB005);border-bottom:4px solid #2B2140;border-radius:18px 18px 0 0;font-family:var(--disp);font-size:28px;text-shadow:0 2px 0 #fff}
+.bm-x{position:absolute;right:10px;top:7px;width:36px;height:36px;border-radius:10px;border:3px solid #2B2140;background:#495057;color:#fff;font-size:20px;font-weight:900;cursor:pointer;box-shadow:0 3px 0 #2B2140}
+.bm-cards{display:flex;gap:8px;justify-content:center;margin-bottom:10px}
+.bm-card{position:relative;width:118px;background:#fff;border:3px solid #2B2140;border-radius:14px;box-shadow:0 4px 0 #2B2140;cursor:pointer;overflow:hidden;transition:transform .12s}
+.bm-card:hover{transform:translateY(-3px)}
+.bm-ct{background:linear-gradient(#FFA94D,#E8590C);color:#fff;font-weight:900;font-size:15px;padding:3px 0;border-bottom:3px solid #2B2140;text-shadow:0 1px 0 #2B2140}
+.bm-img{height:72px;display:flex;align-items:flex-end;justify-content:center;background:linear-gradient(#E7F5FF,#C5F6FA)}
+.bm-img svg{max-height:70px}
+.bm-cp{font-weight:900;font-size:17px;padding:3px 0;border-top:2px dashed #ced4da}
+.bm-chk{position:absolute;left:6px;bottom:30px;width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid #2B2140;color:transparent;font-style:normal;font-weight:900;line-height:20px;font-size:16px}
+.bm-card.on .bm-chk,.bm-card.fixed .bm-chk{background:#E03131;color:#fff}
+.bm-card.on,.bm-card.fixed{outline:4px solid #E03131;outline-offset:-1px}
+.bm-card.owned{cursor:default}.bm-card.owned .bm-ct{background:linear-gradient(#69DB7C,#2B8A3E)}.bm-card.owned .bm-chk{background:#2B8A3E;color:#fff}
+.bm-card.lock{cursor:not-allowed;filter:grayscale(1) opacity(.55)}
+.bm-card.fixed{cursor:default}.bm-card.fixed .bm-ct{background:linear-gradient(#74C0FC,#1864AB)}
+.bm-row{margin:4px auto;width:80%;background:#FFF9DB;border:2px solid #E8B84A;border-radius:999px;font-size:17px;font-weight:800;padding:3px 0}
+.bm-row.disc{background:#E7F5FF;border-color:#74C0FC;color:#1864AB}
+.bm-row b{color:#E8590C}
+.bm-buy{display:flex;align-items:center;justify-content:center;gap:14px;margin:8px auto;width:82%;padding:10px 0;border:4px solid #2B2140;border-radius:16px;background:linear-gradient(#FFF3A3,#FFD43B 45%,#FF922B);box-shadow:inset 0 4px 0 rgba(255,255,255,.6),0 6px 0 #2B2140;cursor:pointer;font-family:var(--disp);color:#2B2140}
+.bm-buy:active{transform:translateY(4px);box-shadow:0 2px 0 #2B2140}
+.bm-buy:disabled{filter:grayscale(1);cursor:not-allowed}
+.bm-bl{font-size:26px;background:#E8590C;color:#fff;border:3px solid #2B2140;border-radius:10px;padding:0 12px}
+.bm-bt{font-size:30px}
+.bm-note{font-size:13px;font-weight:800;margin-top:4px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
@@ -976,7 +1007,7 @@ body{background:#8FD3FF}
       <button class="btn gray" onclick="showHelp()">게임 방법</button>
       <button class="btn gray" onclick="showDex()">증강 · 시너지 도감</button>
     </div>
-    <div class="ver">v42</div>
+    <div class="ver">v43</div>
   </div>
 
   <div id="lobby" class="screen">
@@ -2826,6 +2857,52 @@ function fitCellText(){
     d.querySelectorAll('.nm,.toll,.price,.band').forEach(el=>{el.style.fontSize='';let fs=parseFloat(getComputedStyle(el).fontSize),n=0;
       while(el.scrollWidth>W&&fs>10&&n<14){fs-=1;el.style.fontSize=fs+'px';n++}})}
 }
+
+// ================= 건설 창 (모두의마블 스타일) =================
+const FLAG_SVG='<svg viewBox="0 0 60 60" width="56" height="56"><ellipse cx="30" cy="50" rx="22" ry="7" fill="#8ce99a" stroke="#2B2140" stroke-width="2.5"/><path d="M26 50 V12" stroke="#2B2140" stroke-width="3"/><path d="M27 13 L46 19 L27 26 Z" fill="var(--pc)" stroke="#2B2140" stroke-width="2.5" stroke-linejoin="round"/></svg>';
+function buildModalHTML(p,i,fresh,maxLv){
+  const cell=CELLS[i],c=G.cells[i],cur=fresh?0:c.level,m=mods(p);
+  const cards=[];let cum=0,orig=0;const tot=[],org=[];
+  if(fresh){const bc=buyCost(p,i);cum+=bc;orig+=cell.price;cards.push({lv:0,name:'땅값',img:FLAG_SVG,cost:bc,state:'fixed'})}
+  tot[0]=cum;org[0]=orig;
+  const top=cell.t==='land'?(cur>=3?4:3):0;
+  for(let lv=1;lv<=top;lv++){
+    if(lv===4&&cur<3)break;
+    const owned=lv<=cur;const can=!owned&&lv<=maxLv;const cst=owned?0:lvCost(p,i,lv);
+    if(!owned){cum+=cst;orig+=Math.round(cell.price*BUILD_K[lv])}tot[lv]=cum;org[lv]=orig;
+    cards.push({lv,name:LV_NAMES[lv],img:BuildingGraphic({type:BuildingGraphic.typeFromLevel(lv),cityName:cell.n,ownerColor:p.color,size:62,animate:false}),cost:cst,state:owned?'owned':can?'pick':'lock'});
+  }
+  const def=Math.max(cur,...cards.filter(x=>x.state==='pick'&&tot[x.lv]<=p.cash).map(x=>x.lv),fresh?0:cur);
+  const data=JSON.stringify({cur,fresh,cash:p.cash,tot,org,price:cell.price,tour:cell.t==='tour',tourCnt:TOURS.filter(j=>G.cells[j].owner===p.id).length+1,k:TOLL_K,max:Math.max(...cards.filter(x=>x.state==='pick').map(x=>x.lv),fresh?0:cur)});
+  return `<div class="bmodal" style="--pc:${p.color}" data-bm='${data}' data-sel="${def}">
+    <div class="bm-head"><span>${cell.t==='tour'?'⭐ ':''}${cell.n}</span><button class="bm-x" onclick="bmPick('x')">✕</button></div>
+    <div class="bm-cards">${cards.map(x=>`<div class="bm-card ${x.state}" data-lv="${x.lv}" onclick="bmPick(${x.lv})"><div class="bm-ct">${x.name}</div><div class="bm-img">${x.img}</div><div class="bm-cp">${x.state==='owned'?'보유':x.state==='lock'?`${x.lv}바퀴부터`:won(x.cost)}</div><i class="bm-chk">✔</i></div>`).join('')}</div>
+    <div class="bm-row">건설 비용 <b>➜</b> <span class="bm-sum"></span></div>
+    <div class="bm-row disc" style="display:none">할인 <b>➜</b> <span class="bm-disc"></span></div>
+    <button class="bm-buy" onclick="bmPick('buy')"><span class="bm-bl">구매</span><span class="bm-bt"></span></button>
+    <div class="bm-row">통행료 <b>➜</b> <span class="bm-toll"></span></div>
+    <div class="bm-note">${fresh?'':`🏁 ${p.laps+1}바퀴째`} ${cur>=3?'· 🗼 호텔까지 완성! 랜드마크 건설 가능':maxLv<3?`· 지금은 ${LV_NAMES[maxLv]}까지 지을 수 있어요`:''}</div>
+  </div>`;
+}
+function bmPick(v){
+  const md=document.querySelector('#ptext .bmodal');if(!md)return;const d=JSON.parse(md.dataset.bm);let sel=+md.dataset.sel;
+  if(v==='x'){const b=document.querySelector('#pbtns [data-bmv="-1"]');if(b)b.closest('button').click();return}
+  if(v==='buy'){if(d.tot[sel]>d.cash)return;const b=document.querySelector(`#pbtns [data-bmv="${sel}"]`);if(b)b.closest('button').click();return}
+  const card=md.querySelector(`.bm-card[data-lv="${v}"]`);if(!card||card.classList.contains('lock')||card.classList.contains('owned')||card.classList.contains('fixed'))return;
+  sel=(sel>=v)?v-1:v;if(sel<d.cur)sel=d.cur;md.dataset.sel=sel;bmRender(md);
+}
+function bmRender(md){
+  const d=JSON.parse(md.dataset.bm),sel=+md.dataset.sel;
+  md.querySelectorAll('.bm-card').forEach(c=>{const lv=+c.dataset.lv;c.classList.toggle('on',lv<=sel&&!c.classList.contains('owned'))});
+  const base=d.fresh?0:0,cost=(d.tot[sel]||0)-(d.fresh?0:0),orig=d.org[sel]||0;
+  md.querySelector('.bm-sum').textContent=won(orig);
+  const dc=md.querySelector('.bm-row.disc');if(orig>cost){dc.style.display='';md.querySelector('.bm-disc').textContent='-'+won(orig-cost)}else dc.style.display='none';
+  const bt=md.querySelector('.bm-buy');bt.querySelector('.bm-bt').textContent=won(cost);
+  const nothing=(!d.fresh&&sel<=d.cur);bt.disabled=cost>d.cash||nothing;bt.querySelector('.bm-bl').textContent=cost>d.cash?'현금 부족':d.fresh?'구매':'건설';
+  const toll=d.tour?Math.round(d.price*0.5*d.tourCnt):Math.round(d.price*d.k[Math.max(sel,0)]);md.querySelector('.bm-toll').textContent=won(toll);
+}
+const _bmObs=new MutationObserver(()=>{const md=document.querySelector('#ptext .bmodal');if(md&&!md._init){md._init=1;bmRender(md)}});
+window.addEventListener('load',()=>{const t=document.getElementById('stage');if(t)_bmObs.observe(t,{childList:true,subtree:true})});
 // ================= 증강 발동 연출 =================
 function augBy(f){return AUGS.find(f)}
 function augNames(p,key){return p.augs.map(id=>AUGS[id]).filter(a=>a.m[key]&&!(a.cond&&!a.cond(p))).map(a=>a.n)}
@@ -3074,7 +3151,9 @@ async function offerBuy(p,i){
   const cell=CELLS[i],cost=buyCost(p,i);
   if(p.cash<cost){log(`${pname(p)} ${cell.n} 구매 자금 부족`);return}
   let yes;
-  if(p.human)yes=await ask(`<b>${cell.n}</b> 구매? (${won(cost)})${afterCash(p,cost)}`,[{label:`구매 ${won(cost)}`,v:1,cls:'gold'},{label:'패스',v:0,cls:'gray'}]);
+  if(p.human){const lapCap=Math.min(3,p.laps+1+(mods(p).lapPlus||0));const mx=cell.t==='land'?lapCap:0;
+    const r=await ask(buildModalHTML(p,i,true,mx),[{label:'<span data-bmv="-1">패스</span>',v:-1,cls:'gray bmh'},...Array.from({length:mx+1},(_,lv)=>({label:`<span data-bmv="${lv}">${lv}</span>`,v:lv,cls:'bmh'}))]);
+    yes=r>=0;if(yes&&cell.t==='land')p._preBuild=r;}
   else yes=aiWantBuy(p,i,cost);
   if(!yes){if(!p.human)log(`${pname(p)} ${cell.n} 패스`);return}
   await pay(p,cost,null);const c=G.cells[i];c.owner=p.id;c.level=0;c.invested=cost;
@@ -3092,8 +3171,10 @@ async function offerBuild(p,i,fresh){
   for(let lv=c.level+1;lv<=maxLv;lv++){cum+=lvCost(p,i,lv);opts.push({lv,cost:cum})}
   if(!opts.length)return;
   let target=0;
-  if(p.human){
-    target=await ask(`<b>${CELLS[i].n}</b>에 건설할까요? (현금 ${won(p.cash)})<br><span style="font-size:14px;color:#7a738c">${c.level>=3?'🗼 호텔까지 완성! 랜드마크 건설 가능':`🏁 ${p.laps+1}바퀴째 — ${LV_NAMES[lapCap]}까지 한 번에 건설 가능`}</span>`,[...opts.map(o=>({label:`${LV_IC[o.lv]} ${LV_NAMES[o.lv]}까지 ${won(o.cost)} <small>(남음 ${won(p.cash-o.cost)})</small>`,v:o.lv,disabled:o.cost>p.cash,tip:o.cost>p.cash?`현금이 ${o.cost-p.cash} 부족합니다`:'',cls:o.lv===4?'gold':''})),{label:'건설 안 함',v:0,cls:'gray'}]);
+  if(p.human&&p._preBuild!=null){target=p._preBuild;p._preBuild=null}
+  else if(p.human){
+    target=await ask(buildModalHTML(p,i,false,maxLv),[{label:'<span data-bmv="-1">건설 안 함</span>',v:0,cls:'gray bmh'},...opts.map(o=>({label:`<span data-bmv="${o.lv}">${o.lv}</span>`,v:o.lv,cls:'bmh'}))]);
+    if(false)target=await ask(`<b>${CELLS[i].n}</b>에 건설할까요? (현금 ${won(p.cash)})<br><span style="font-size:14px;color:#7a738c">${c.level>=3?'🗼 호텔까지 완성! 랜드마크 건설 가능':`🏁 ${p.laps+1}바퀴째 — ${LV_NAMES[lapCap]}까지 한 번에 건설 가능`}</span>`,[...opts.map(o=>({label:`${LV_IC[o.lv]} ${LV_NAMES[o.lv]}까지 ${won(o.cost)} <small>(남음 ${won(p.cash-o.cost)})</small>`,v:o.lv,disabled:o.cost>p.cash,tip:o.cost>p.cash?`현금이 ${o.cost-p.cash} 부족합니다`:'',cls:o.lv===4?'gold':''})),{label:'건설 안 함',v:0,cls:'gray'}]);
   }else target=aiBuild(p,opts);
   if(!target)return;
   const o=opts.find(x=>x.lv===target);await pay(p,o.cost,null);c.level=target;c.invested+=o.cost;
