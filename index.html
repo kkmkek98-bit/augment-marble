@@ -172,6 +172,8 @@ body{background:#0b1020;font-family:'Pretendard','Malgun Gothic','Apple SD Gothi
 .actbar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .actbar .btn{font-size:14px;padding:6px 12px}
 .autob{height:4px;background:#845ef7;border-radius:2px;margin-top:6px;transform-origin:left}
+.aug[data-aid]{cursor:help}
+#log .aug[data-aid]{text-decoration:underline dotted;text-underline-offset:3px}
 #banner{position:absolute;left:500px;top:420px;transform:translate(-50%,-50%);font-size:68px;font-weight:900;pointer-events:none;opacity:0;z-index:96;white-space:nowrap;color:#ffd54a;-webkit-text-stroke:3px #1a1440;paint-order:stroke;text-shadow:0 7px 0 #1a1440}
 #banner.warn{color:#ff6b6b}
 #banner.syn{color:#7dffb0;font-size:52px}
@@ -1553,15 +1555,37 @@ function renderPlayers(){
     if(p.dome)st.push(`🛡️ 돔 ${p.dome}`);if(p.angel)st.push('😇 천사 1');
     if(p.acts)for(const k in p.acts){if(!ACT[k])continue;const s=p.acts[k];if(ACT[k].uses&&s.uses<=0)continue;st.push(ACT[k].uses?`${ACT[k].n} ${s.uses}회`:(s.ready>G.round?`${ACT[k].n} 쿨 ${s.ready-G.round}`:`${ACT[k].n} 준비`))}
     setIf(el.querySelector('.meta'),`<span>총자산 <b>${won(asset(p))}</b></span><span>땅 <b>${G.cells.filter(c=>c.owner===p.id).length}</b>칸</span><span>${p.laps+1}바퀴째</span>${st.map(x=>`<span>${x}</span>`).join('')}${p.alive?'':'<span>파산</span>'}`);
-    setIf(el.querySelector('.augs'),p.augs.map(id=>{const a=AUGS[id];const off=a.cond&&!a.cond(p);return `<span class="aug ${a.t}${off?' off':''}" data-tip="${esc(`<b>${a.n}</b> (${TIER_NAME[a.t]})<br>${a.d}<br><i>${a.tags.map(t=>(SYN_IC[t]||'')+'#'+t).join(' ')}</i>${off?'<br><span style=color:#ff9>조건 미충족 — 비활성</span>':''}`)}"><i>${SYN_IC[a.tags[0]]||'✨'}</i>${a.n}</span>`}).join('')||'<span class="noaug">증강 없음</span>');
+    setIf(el.querySelector('.augs'),p.augs.map(id=>{const a=AUGS[id];const off=a.cond&&!a.cond(p);return `<span class="aug ${a.t}${off?' off':''}" data-aid="${id}" data-pid="${p.id}"><i>${SYN_IC[a.tags[0]]||'✨'}</i>${a.n}</span>`}).join('')||'<span class="noaug">증강 없음</span>');
     setIf(el.querySelector('.syns'),Object.keys(sc).filter(t=>SYN[t]).sort((x,y)=>sc[y]-sc[x]).map(t=>{const lvl=synLv(p,t);const tip=SYN[t].map((x,k)=>`${k<lvl?'✅':'⬜'} ${x[0]}개: ${x[2]}`).join('<br>');return `<span class="syn${lvl?'':' lo'}${p._synFlash===t?' pop':''}" data-tip="${esc(`<b>${SYN_IC[t]} #${t} 시너지</b> — ${SYN_DESC[t]||''}<br>${tip}`)}"><i>${SYN_IC[t]||'#'}</i>${t} ${sc[t]}<small>/${SYN[t][SYN[t].length-1][0]}</small></span>`}).join(''));
   });
 }
 function esc(s){return s.replace(/"/g,'&quot;')}
+
+// ================= 증강 상세 툴팁 (마우스 올림 + 클릭/터치) =================
+const CHG={dome:'🛡️ 돔',angel:'😇 천사',mirror:'🪞 반사',charm:'🍀 부적',toTicket:'🎫 인수권',phoenix:'🔥 불사조',veto:'🚫 승리취소',rebuildUses:'🏚️ 재건축',toProt:'🛡 인수방어',shield:'💖 파산방지'};
+function augKind(a){if(a.m.conv)return['🔀 전환','즉시 발동'];if(a.m.act)return['⚡ 액티브','내 차례에 직접 사용'];if(/^\[자동/.test(a.d))return['🔁 패시브','조건이 되면 자동 발동'];if(/^\[(매|선택)/.test(a.d))return['🎯 선택형','상황마다 고를 수 있음'];return['🔁 패시브','항상 적용']}
+function augTip(id,p){
+  const a=AUGS[id];const [k,kd]=augKind(a);const tc={S:'#8a93a6',G:'#b07d00',P:'#9c36b5'}[a.t];
+  let h=`<div style="font-size:17px;font-weight:900">${a.n}</div><div style="margin:3px 0 6px"><b style="color:${tc}">${TIER_NAME[a.t]}</b> · <b>${k}</b> <span style="color:#7a738c">(${kd})</span></div><div>${a.d}</div>`;
+  if(p){const L=[];
+    if(a.m.act&&p.acts&&p.acts[a.m.act]){const u=p.acts[a.m.act].uses;L.push(u>0?`남은 횟수 <b>${u}회</b>`:'<span style="color:#c92a2a">모두 사용함</span>');if(p.cursed>=G.round)L.push('<span style="color:#c92a2a">🐈‍⬛ 봉인 중</span>')}
+    for(const c in CHG)if(a.m[c]!=null&&typeof a.m[c]==='number')L.push(`${CHG[c]} 남은 <b>${p[c]||0}</b>`);
+    if(a.cond)L.push(a.cond(p)?'<span style="color:#2b8a3e">✅ 조건 충족 — 적용 중</span>':`<span style="color:#c92a2a">⛔ 조건 미충족 — 비활성${a.g?` (${GROUPS[a.g].n} 땅 필요)`:''}</span>`);
+    if(L.length)h+=`<div style="margin-top:6px;padding-top:6px;border-top:1px dashed #ccc">${L.join('<br>')}</div>`;
+    h+=`<div style="margin-top:4px;font-size:12px;color:#7a738c">보유: ${escH(p.name)}</div>`}
+  return h;
+}
+let TIP_PIN=null;
+function augTipAt(e,el){const id=+el.dataset.aid;if(!AUGS[id])return;const p=el.dataset.pid!=null&&G?G.players[+el.dataset.pid]:null;showTip(e,augTip(id,p))}
+document.addEventListener('mouseover',e=>{const el=e.target.closest&&e.target.closest('.aug[data-aid]');if(el&&!TIP_PIN)augTipAt(e,el)});
+document.addEventListener('mouseout',e=>{const el=e.target.closest&&e.target.closest('.aug[data-aid]');if(el&&!TIP_PIN&&!el.contains(e.relatedTarget))hideTip()});
+document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('.aug[data-aid]');
+  if(el){e.stopPropagation();if(TIP_PIN===el){TIP_PIN=null;hideTip();return}TIP_PIN=el;augTipAt(e,el);return}
+  if(TIP_PIN){TIP_PIN=null;hideTip()}},true);
 function showTip(e,h){const t=document.getElementById('tip');t.innerHTML=h;t.style.display='block';const st=document.getElementById('stage').getBoundingClientRect();const s=st.width/1600;let x=(e.clientX-st.left)/s+14,y=(e.clientY-st.top)/s+14;if(x>1290)x-=320;if(y>880)y-=130;t.style.left=x+'px';t.style.top=y+'px'}
 function hideTip(){document.getElementById('tip').style.display='none'}
 function logFilter(b,k){const l=document.getElementById('log');l.classList.remove('f-mine','f-aug');if(k)l.classList.add('f-'+k);b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}
-function log(s){const l=document.getElementById('log');const d=document.createElement('div');d.innerHTML=s;d.className='new'+(/⚔️|🗼|☠️|프리즘|💖/.test(s)?' imp':'');try{const me=G&&G.players.find(q=>isMe(q));if(me&&s.includes(pname(me)))d.className+=' mine';if(/class="aug|⚡|✨/.test(s))d.className+=' augl'}catch(e){}l.prepend(d);while(l.children.length>80)l.lastChild.remove()}
+function log(s){const l=document.getElementById('log');const d=document.createElement('div');d.innerHTML=s;d.className='new'+(/⚔️|🗼|☠️|프리즘|💖/.test(s)?' imp':'');d.querySelectorAll('.aug:not([data-aid])').forEach(x=>{const a=AUGS.find(z=>z.n===x.textContent.trim());if(a)x.dataset.aid=a.id});try{const me=G&&G.players.find(q=>isMe(q));if(me&&s.includes(pname(me)))d.className+=' mine';if(/class="aug|⚡|✨/.test(s))d.className+=' augl'}catch(e){}l.prepend(d);while(l.children.length>80)l.lastChild.remove()}
 function floatAt(i,txt,col){txt=String(txt).replace(/^([+-])(\d+)$/,(m,g,n)=>g+won(+n));
   const d=document.getElementById('cell'+i);if(!d)return;const st=document.getElementById('stage').getBoundingClientRect(),r=d.getBoundingClientRect(),s=st.width/1600;
   const f=document.createElement('div');f.className='float';f.textContent=txt;f.style.color=col;f.style.left=((r.left-st.left)/s+r.width/s/2-40)+'px';f.style.top=((r.top-st.top)/s+20)+'px';
