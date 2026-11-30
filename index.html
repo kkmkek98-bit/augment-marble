@@ -913,6 +913,50 @@ body{background:#8FD3FF}
 .mpane{display:flex!important;flex-direction:column!important;min-height:0!important;height:100%}
 .mpane #log,.mpane #chatlog{flex:1 1 0!important;min-height:0!important;overflow-y:auto!important}
 #sidebtns{flex:0 0 auto}
+
+/* ===== v41 보드 재설계 (평면 + 3층 칸 + 단계 아이콘 + 강조 규칙) ===== */
+/* A 평면 보드 */
+#game{perspective:none!important}
+#boardWrap{transform:none!important;top:20px!important;left:20px!important}
+#board .cell,#board{transform-style:flat!important}
+#board{box-shadow:0 0 0 4px #2B2140,0 0 0 10px #E8B84A,0 0 0 13px #2B2140,0 10px 0 13px #9a6a32,0 12px 0 15px #2B2140,0 24px 40px 15px rgba(20,30,60,.3)!important}
+#board::before{display:none!important}
+/* B 칸 3층: 색띠 / 이름+단계 / 금액 */
+#board .cell{padding:16px 2px 4px!important;display:flex!important;flex-direction:column;align-items:center;justify-content:space-between;box-shadow:0 3px 0 #2B2140!important;border:2.5px solid #2B2140!important}
+#board .cell .band{height:12px!important;font-size:0!important;line-height:0!important;top:-2.5px!important;border-width:0 0 2.5px 0!important;border-radius:10px 10px 0 0!important}
+#board .cell .band::after{display:none}
+#board .cell .nm{font-size:23px!important;margin:0!important;line-height:1.1!important;transform:none!important}
+#board .cell .price,#board .cell .toll{margin:0!important;transform:none!important;font-size:18px!important}
+#board .cell .sic{margin:0!important}
+#board .cell.corner{padding-top:8px!important}
+#board .cell.tour .band{height:12px!important}
+#board .cell.owned:not(.special):not(.corner){border:3px solid #2B2140!important}
+#board .cell .onum{left:auto!important;right:3px!important;top:14px!important;bottom:auto!important;width:18px;height:18px;font-size:11px;line-height:14px}
+#board .cell.owned.mine::before{top:12px!important;left:3px;right:auto!important;font-size:15px}
+/* C 단계 아이콘 */
+#board .cell .lvl{display:flex;gap:2px;justify-content:center;height:17px}
+#board .cell .lvl i{width:17px;height:17px;display:block}
+#board .cell .lvl i svg{width:100%;height:100%;fill:rgba(255,255,255,.35)}
+#board .cell .lvl i.on svg{fill:#fff}
+#board .cell .bgw,#board .cell .bgw.lmk{transform:none!important;margin:-6px 0 -4px!important;height:40px!important;filter:drop-shadow(0 0 0 #fff) drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff)!important}
+#board .cell .bgw::after{display:none}
+/* E 강조 규칙: 깜빡임은 내 행동만, 빨강=돈 나감, 금색=내 것 */
+#board .cell .toll.hot{animation:none!important;box-shadow:none!important}
+#board .cell.tour::before{animation:none!important;background:none!important}
+#board .cell.mdanger{animation:none!important;box-shadow:0 0 0 4px #E03131,0 3px 0 4px #2B2140!important}
+#board .cell.mchance{box-shadow:0 0 0 4px #FAB005,0 3px 0 4px #2B2140!important}
+.wchip.danger,.riskTag,.riskb.big,.mpane .tab.new .ndot{animation:none!important}
+.pcard.risk{box-shadow:0 0 0 3px #E03131,0 5px 0 3px #2B2140!important}
+.pcard.active::before{animation:none!important}
+.cbadges{top:auto!important;bottom:2px!important;right:2px!important;left:auto!important;flex-direction:row!important;transform:scale(.85);transform-origin:100% 100%}
+#tokLayer .tok{z-index:3}
+#tokLayer .tok:not(.cur){animation:none!important}
+/* v42 별장·빌딩·호텔 3채 모두 표시 */
+#board .cell .bld3{display:flex;align-items:flex-end;justify-content:center;height:44px;margin:-4px 0 -2px;position:relative;z-index:2}
+#board .cell .bld3>span{display:block;margin:0 -7px;line-height:0;filter:drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 -1.5px 0 #fff) drop-shadow(0 2px 0 rgba(43,33,64,.45))}
+#board .cell .bld3 svg{overflow:visible}
+#board .cell .bld3 .b1{order:1}#board .cell .bld3 .b2{order:2;z-index:1}#board .cell .bld3 .b3{order:3}
+#board .cell .bgw.lmk{height:46px!important;margin:-6px 0 -2px!important}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
@@ -932,7 +976,7 @@ body{background:#8FD3FF}
       <button class="btn gray" onclick="showHelp()">게임 방법</button>
       <button class="btn gray" onclick="showDex()">증강 · 시너지 도감</button>
     </div>
-    <div class="ver">v40</div>
+    <div class="ver">v42</div>
   </div>
 
   <div id="lobby" class="screen">
@@ -1796,6 +1840,7 @@ function gridPos(i){
   if(i<=8)return[9,9-i]; if(i<=16)return[9-(i-8),1]; if(i<=24)return[1,1+(i-16)]; return[1+(i-24),9];
 }
 const PREVLV=[];
+const HOUSE_SVG='<svg viewBox="0 0 16 16"><path d="M2 8 L8 2.5 L14 8 L12.5 8 L12.5 14 L3.5 14 L3.5 8 Z" stroke="#2B2140" stroke-width="1.6" stroke-linejoin="round"/></svg>';
 const TOUR_C={};
 const KOREA_WM=`<svg class="watermark" viewBox="0 0 700 700" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
   <g opacity=".09" fill="#6b5a3a" stroke="#6b5a3a" stroke-width="3" stroke-linejoin="round">
@@ -1890,7 +1935,7 @@ function renderCells(){
       if(SPECIAL_SVG[cell.t])h+=`<div class="sic">${SPECIAL_SVG[cell.t]}</div>`;
       else if(cell.t==='tour')h+=`<div class="sic">${BuildingGraphic({type:'landmark',cityName:cell.n,ownerColor:owner?owner.color:'#ced4da',size:36,animate:false})}</div>`;
       h+=`<div class="nm">${cell.n}</div>`;
-      if(cell.t==='land'&&owner&&c.level>0)h+=`<div class="bgw${c.level<4?' multi':' lmk'}">${c.level===4?BuildingGraphic({type:'landmark',cityName:cell.n,ownerColor:owner.color,size:46,animate:grew}):[1,2,3].filter(l=>l<=c.level).map(l=>BuildingGraphic({type:BuildingGraphic.typeFromLevel(l),cityName:cell.n,ownerColor:owner.color,size:[0,30,34,38][l],animate:grew&&l===c.level})).join('')}</div>`;
+      if(cell.t==='land'&&owner&&c.level>0)h+=c.level===4?`<div class="bgw lmk">${BuildingGraphic({type:'landmark',cityName:cell.n,ownerColor:owner.color,size:46,animate:grew})}</div>`:`<div class="bld3">${[1,2,3].filter(l=>l<=c.level).map(l=>`<span class="b${l}">${BuildingGraphic({type:BuildingGraphic.typeFromLevel(l),cityName:cell.n,ownerColor:owner.color,size:[0,34,40,46][l],animate:grew&&l===c.level})}</span>`).join('')}</div>`;
       if(cell.price){if(owner)h+=`<span class="toll${mx>1.05?' hot':''}">${won(toll)}${mx>1.05?`<span class="mx">×${(Math.round(mx*10)/10)}</span>`:''}</span>`;else h+=`<span class="price">${won(cell.price)}</span>`}
       if(i===29&&G.pot)h+=`<div class="price">기금 ${won(G.pot)}</div>`;
       if(G.fest===i)h+=`<div class="fest">🎉</div>`;
@@ -2101,9 +2146,12 @@ const FX={
     await new Promise(r=>setTimeout(r,1250));
   }
 };
-function tokPos(p){const r=FX.rect(cellEl(p.pos));const same=G.players.filter(q=>q.alive&&q.pos===p.pos);const k=Math.max(0,same.indexOf(p));
-  const offs=same.length===1?[[0,0]]:same.length===2?[[-15,0],[15,0]]:same.length===3?[[-16,0],[16,0],[0,-22]]:[[-16,0],[16,0],[-16,-24],[16,-24]];
-  const off=offs[Math.min(k,offs.length-1)];return[Math.round(r.x+r.w/2-14+off[0]),Math.round(r.y+r.h*0.66-14+off[1]*0.6)]}
+function tokPos(p){const el=cellEl(p.pos),r=FX.rect(el),ce=document.getElementById('center');const same=G.players.filter(q=>q.alive&&q.pos===p.pos);const k=Math.max(0,same.indexOf(p)),n=same.length;
+  const i=p.pos;let ix=0,iy=0;if(i===0){ix=-1;iy=-1}else if(i===8){ix=1;iy=-1}else if(i===16){ix=1;iy=1}else if(i===24){ix=-1;iy=1}else if(i<8)iy=-1;else if(i<16)ix=1;else if(i<24)iy=1;else ix=-1;
+  const TW=38,TH=42;if([0,8,16,24].includes(i)){const gx=n===1?0:(k%2?1:-1)*22,gy=n<=2?0:(k<2?-14:14);return[Math.round(r.x+r.w/2-TW/2+gx+ix*14),Math.round(r.y+r.h/2-TH/2+gy+10)]}
+  const cx=r.x+r.w/2+ix*(r.w/2),cy=r.y+r.h/2+iy*(r.h/2);
+  const spread=(k-(n-1)/2)*24;const ox=iy!==0&&ix===0?spread:(ix!==0&&iy===0?0:spread*0.7),oy=ix!==0&&iy===0?spread:(iy!==0&&ix===0?0:-spread*0.7);
+  return[Math.round(cx-TW/2+ox),Math.round(cy-TH*0.62+oy)]}
 function positionTokens(){G.players.forEach(p=>{const t=document.getElementById('tok'+p.id);if(!t)return;
   {const b=[];if(p.island)b.push('🏝️');if(p.skip)b.push('💩');if(p.cursed>=G.round)b.push('🐈‍⬛');if(p.boss>=G.round)b.push('👹');if(p.express)b.push('🚀');const bs=b.join('');if(t.dataset.b!==bs){t.dataset.b=bs;let e=t.querySelector('.tb');if(!e){e=document.createElement('span');e.className='tb';t.appendChild(e)}e.textContent=bs}}t.style.setProperty('--tc',p.color);t.classList.toggle('cur',p.id===G.turn&&!G.over&&p.alive);if(!p.alive){t.style.opacity=0;return}if(p._anim)return;const[x,y]=tokPos(p);if(p._tx!==x||p._ty!==y){t.style.transform=`translate(${x}px,${y}px)`;p._tx=x;p._ty=y}})}
 function tweenMoney(p,el){
