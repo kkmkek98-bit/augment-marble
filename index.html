@@ -853,6 +853,22 @@ body{background:#8FD3FF}
 .mflt.up{background:#B2F2BB;color:#2B8A3E}.mflt.down{background:#FFE3E3;color:#C92A2A}
 #log div.minor{display:none!important}
 .gch,#log div,.lfilt button,.chip{color:#2B2140!important}
+
+/* v36 로그·채팅 한 창 */
+#side .panes{flex:1 1 auto!important;display:flex!important;min-height:0}
+.mpane{flex:1;width:100%}
+.mpane .ph.tabs{display:flex;align-items:center;gap:6px;padding:6px 10px!important}
+.mpane .ph.tabs::before{display:none!important}
+.mpane .tab{font-family:var(--disp);font-size:19px;padding:3px 16px;border-radius:12px;border:2.5px solid #2B2140;background:#fff;color:#2B2140;cursor:pointer;box-shadow:0 3px 0 #2B2140;position:relative}
+.mpane .tab.on{background:#2B2140;color:#FFD43B}
+.mpane .tab .ndot{display:none;position:absolute;right:-5px;top:-5px;width:12px;height:12px;border-radius:50%;background:#FF6B6B;border:2px solid #2B2140}
+.mpane .tab.new .ndot{display:block;animation:wpulse .6s infinite alternate}
+.mpane .lfilt{margin-left:auto!important}
+.mpane #log,.mpane #chatlog{flex:1;overflow:auto;padding:6px 12px}
+.mpane #chatlog div{font-size:15px;padding:3px 0;border-bottom:1px dashed #d5dcea}
+.mpane .chatin{display:flex;gap:8px;padding:8px;border-top:2.5px solid #2B2140;background:#fffdf4}
+.mpane .chatin input{flex:1;font-size:15px;padding:6px 12px}
+#log div.imp,#log div.imp *:not(.aug):not(b){color:#2B2140!important;opacity:1!important}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
@@ -872,7 +888,7 @@ body{background:#8FD3FF}
       <button class="btn gray" onclick="showHelp()">게임 방법</button>
       <button class="btn gray" onclick="showDex()">증강 · 시너지 도감</button>
     </div>
-    <div class="ver">v35</div>
+    <div class="ver">v36</div>
   </div>
 
   <div id="lobby" class="screen">
@@ -905,7 +921,7 @@ body{background:#8FD3FF}
         <div id="boardWrap"><div id="board"></div></div><div id="tokLayer"></div>
     <div id="side">
       <div id="plist" style="display:flex;flex-direction:column;gap:8px"></div>
-      <div class="panes"><div class="pane"><div class="ph">📜 게임 로그<span class="lfilt"><button class="on" onclick="logFilter(this,'')">전체</button><button onclick="logFilter(this,'mine')">내 것</button><button onclick="logFilter(this,'aug')">증강</button></span></div><div id="log"></div></div><div class="pane chatpane"><div class="ph">💬 채팅</div><div id="chatlog"></div><div class="chatin"><input id="chatInput" maxlength="80" placeholder="메시지 입력 후 Enter" onkeydown="if(event.key==='Enter')sendChat()"><button class="btn" onclick="sendChat()">전송</button></div></div></div>
+      <div class="panes"><div class="pane mpane"><div class="ph tabs"><button class="tab on" id="tabLog" onclick="paneTab('log')">📜 로그</button><button class="tab" id="tabChat" onclick="paneTab('chat')">💬 채팅<i class="ndot"></i></button><span class="lfilt"><button class="on" onclick="logFilter(this,'')">전체</button><button onclick="logFilter(this,'mine')">내 것</button><button onclick="logFilter(this,'aug')">증강</button></span></div><div id="log"></div><div id="chatlog" style="display:none"></div><div class="chatin"><input id="chatInput" maxlength="80" placeholder="채팅 입력 후 Enter" onfocus="paneTab('chat')" onkeydown="if(event.key==='Enter')sendChat()"><button class="btn" onclick="sendChat()">전송</button></div></div></div>
       <div id="sidebtns">
         <button class="btn gray" onclick="showDex()">증강 도감</button>
         <button class="btn gray" onclick="showHelp()">규칙</button>
@@ -2603,9 +2619,17 @@ async function groupPick(){
   await Promise.all(ps.map(p=>doPick(p,true,tier)));
   render();
 }
+
+// ================= 로그/채팅 탭 (한 창) =================
+let PANE_TAB='log';
+function paneTab(t){PANE_TAB=t;const L=document.getElementById('log'),C=document.getElementById('chatlog');if(!L||!C)return;
+  L.style.display=t==='log'?'':'none';C.style.display=t==='chat'?'':'none';
+  document.getElementById('tabLog').classList.toggle('on',t==='log');document.getElementById('tabChat').classList.toggle('on',t==='chat');
+  document.querySelector('.mpane .lfilt').style.display=t==='log'?'':'none';
+  if(t==='chat'){document.getElementById('tabChat').classList.remove('new');C.scrollTop=C.scrollHeight}}
 // ================= 채팅 =================
 function escH(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-function chatAdd(name,color,text,sys){const el=document.getElementById('chatlog');if(!el)return;const d=document.createElement('div');d.className=sys?'sys':'';d.innerHTML=sys?escH(text):`<b style="color:${color}">${escH(name)}</b> ${escH(text)}`;el.appendChild(d);el.scrollTop=el.scrollHeight;while(el.children.length>80)el.firstChild.remove()}
+function chatAdd(name,color,text,sys){const el=document.getElementById('chatlog');if(!el)return;const d=document.createElement('div');d.className=sys?'sys':'';d.innerHTML=sys?escH(text):`<b style="color:${color}">${escH(name)}</b> ${escH(text)}`;el.appendChild(d);el.scrollTop=el.scrollHeight;if(PANE_TAB!=='chat'&&!sys){const tb=document.getElementById('tabChat');if(tb)tb.classList.add('new')}while(el.children.length>80)el.firstChild.remove()}
 function sendChat(){
   const inp=document.getElementById('chatInput');const v=inp.value.trim().slice(0,80);if(!v)return;inp.value='';
   if(NET.mode==='client'){if(NET.hostConn&&NET.hostConn.open)NET.hostConn.send({t:'chat',text:v});return}
