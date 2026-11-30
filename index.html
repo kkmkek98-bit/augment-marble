@@ -789,6 +789,22 @@ body{background:#8FD3FF}
 #tokLayer .tok.cur{animation:tokHop .7s ease-in-out infinite alternate!important}
 @keyframes tokHop{from{margin-top:-14px}to{margin-top:-24px}}
 #tokLayer .tok.cur::before{top:82%!important}
+
+/* v32 독점 경고·축제 */
+#warnline{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:0}
+.wchip{padding:4px 12px;border-radius:999px;border:2.5px solid #2B2140;box-shadow:0 3px 0 #2B2140;font-weight:800;font-size:14px;color:#2B2140;background:#fff}
+.wchip.chance{background:linear-gradient(#FFF3A3,#FFD43B)}
+.wchip.danger{background:linear-gradient(#FFE3E3,#FF8787);animation:wpulse .9s ease-in-out infinite alternate}
+.wchip.fest{background:linear-gradient(#FFDEEB,#F783AC)}
+@keyframes wpulse{to{transform:scale(1.04)}}
+#board .cell.mdanger{animation:mdang 0.8s ease-in-out infinite alternate}
+@keyframes mdang{from{box-shadow:0 0 0 3px #ff3b3b,0 0 0 6px #2B2140}to{box-shadow:0 0 0 6px #ff3b3b,0 0 22px 8px #ff6b6b}}
+#board .cell.mchance{box-shadow:0 0 0 5px #FFD43B,0 0 0 8px #2B2140,0 0 22px 6px #ffd43b!important}
+.cbadges span{background:#fff;border:2px solid #2B2140;border-radius:8px;padding:0 3px;font-size:13px;font-weight:900;color:#2B2140}
+.lpop{position:absolute;left:500px;top:120px;z-index:130;padding:14px 26px;border-radius:20px;border:4px solid #2B2140;box-shadow:0 7px 0 #2B2140;font-size:24px;text-align:center;color:#2B2140;background:#fff;pointer-events:none;line-height:1.35}
+.lpop.chance{background:linear-gradient(#FFF9DB,#FFD43B)}
+.lpop.danger{background:linear-gradient(#FFF5F5,#FF8787)}
+.lpop.fest{background:linear-gradient(#FFF0F6,#F783AC)}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
@@ -808,7 +824,7 @@ body{background:#8FD3FF}
       <button class="btn gray" onclick="showHelp()">게임 방법</button>
       <button class="btn gray" onclick="showDex()">증강 · 시너지 도감</button>
     </div>
-    <div class="ver">v31</div>
+    <div class="ver">v32</div>
   </div>
 
   <div id="lobby" class="screen">
@@ -1725,6 +1741,7 @@ function render(){
   if(!G)return;
   renderCells();positionTokens();renderPlayers();
   {const b=document.getElementById('board');if(b)b.classList.toggle('picking',!!G.pickSet)}
+  try{renderAlerts()}catch(e){}
   const cp=cur(),pct=Math.min(100,(G.round-1)/G.limit*100);
   const me=G.players.find(q=>isMe(q));
   const ranked=G.players.filter(q=>q.alive).sort((a,b)=>asset(b)-asset(a));
@@ -1747,7 +1764,9 @@ function renderCells(){
     if(isBH)cls+=' bh';if(isBO)cls+=' bo';
     const plain=owner?(cell.t==='tour'?toll:Math.round(cell.price*TOLL_K[c.level])):0,mx=plain?toll/plain:1;
     const bossC=owner&&owner.boss>=G.round;
-    const key=[bossC?1:0,cls,c.owner,c.level,toll,G.fest===i?1:0,i===29?G.pot:0,isBO?G.blackout[i]:0].join('|');
+    const thr=(typeof monoThreats==='function'?monoThreats():[]).filter(t=>t.miss.includes(i));const meP=G.players.find(q=>isMe(q));const thrMine=thr.some(t=>t.p===meP),thrOpp=thr.some(t=>t.p!==meP);
+    if(thrOpp)cls+=' mdanger';else if(thrMine)cls+=' mchance';
+    const key=[thrOpp?2:thrMine?1:0,G.fest===i?festMult(i):0,bossC?1:0,cls,c.owner,c.level,toll,G.fest===i?1:0,i===29?G.pot:0,isBO?G.blackout[i]:0].join('|');
     if(CELLCACHE[i]!==key){
       CELLCACHE[i]=key;
       const grew=PREVLV[i]!==undefined&&PREVLV[i]!==c.level&&c.level>0;
@@ -1763,7 +1782,7 @@ function renderCells(){
       if(G.fest===i)h+=`<div class="fest">🎉</div>`;
       if(isBH)h+=`<div class="bhmark" title="블랙홀: 걸리면 통행료 ×2 + 무인도"><i></i><span>블랙홀</span></div>`;
       if(isBO)h+=`<div class="bomark" title="정전: ${G.blackout[i]}라운드까지 통행료 0">🔌 정전 ~${G.blackout[i]}R</div>`;
-      {const bd=[];if(G.fest===i)bd.push('🎉');if(bossC)bd.push('👹');if(isBO)bd.push('🔌');if(isBH)bd.push('🕳️');if(bd.length)h+=`<div class="cbadges">${bd.map(x=>`<span>${x}</span>`).join('')}</div>`}
+      {const bd=[];if(G.fest===i)bd.push(`🎉×${festMult(i)}`);if(thrOpp)bd.push('⚠️');else if(thrMine)bd.push('🏆');if(bossC)bd.push('👹');if(isBO)bd.push('🔌');if(isBH)bd.push('🕳️');if(bd.length)h+=`<div class="cbadges">${bd.map(x=>`<span>${x}</span>`).join('')}</div>`}
       if(owner)h+=`<div class="flag" style="--fc:${owner.color}"></div>`;
       d.className=cls;d.innerHTML=h;if(cell.t==='land')d.style.setProperty('--gc',GROUPS[cell.g].c);
       if(owner)d.style.setProperty('--oc',owner.color);else d.style.removeProperty('--oc');
@@ -2550,6 +2569,38 @@ function aiSay(p,lines){
 }
 
 
+
+// ================= 독점 찬스/위험 감지 (화면 표시 전용) =================
+function monoThreats(){
+  if(!G)return[];const out=[];
+  const can=(p,i)=>{const c=G.cells[i];return c.owner<0||(c.owner!==p.id&&c.level<4)};
+  for(const p of alive()){
+    const full=Object.keys(GROUPS).filter(g=>CELLS.every((c,i)=>c.g!==g||G.cells[i].owner===p.id));
+    if(full.length>=2)for(const g of Object.keys(GROUPS)){if(full.includes(g))continue;const miss=CELLS.map((c,i)=>i).filter(i=>CELLS[i].g===g&&G.cells[i].owner!==p.id);if(miss.length===1&&can(p,miss[0]))out.push({p,kind:'트리플 독점',miss})}
+    for(const sd of SIDES){const miss=sd.filter(i=>G.cells[i].owner!==p.id);if(miss.length===1&&can(p,miss[0]))out.push({p,kind:'라인 독점',miss})}
+    {const miss=TOURS.filter(i=>G.cells[i].owner!==p.id);if(miss.length===1&&can(p,miss[0]))out.push({p,kind:'관광지 독점',miss})}
+  }
+  return out;
+}
+let MONO_SEEN=new Set(),FEST_SEEN=-1;
+function localPop(html,cls){const st=document.getElementById('stage');if(!st)return;const n=st.querySelectorAll('.lpop').length;const d=document.createElement('div');d.className='lpop '+(cls||'');d.innerHTML=html;d.style.top=(110+n*96)+'px';st.appendChild(d);
+  d.animate([{opacity:0,transform:'translate(-50%,-30px) scale(.8)'},{opacity:1,transform:'translate(-50%,0) scale(1)',offset:.12},{opacity:1,transform:'translate(-50%,0) scale(1)',offset:.85},{opacity:0,transform:'translate(-50%,-10px)'}],{duration:3600,fill:'forwards'}).finished.catch(()=>{}).then(()=>d.remove())}
+function festMult(i){const c=G.cells[i];if(c.owner<0)return 2;const m=mods(G.players[c.owner]);return 2+m.festX+(m.festFan?0.5:0)}
+function renderAlerts(){
+  const ce=document.getElementById('center');if(!ce)return;
+  let w=document.getElementById('warnline');if(!w){w=document.createElement('div');w.id='warnline';const pl=document.getElementById('potline');pl?pl.after(w):ce.appendChild(w)}
+  const th=monoThreats(),me=G.players.find(q=>isMe(q));
+  const chips=th.map(t=>{const mine=me&&t.p===me;const cells=t.miss.map(i=>CELLS[i].n).join(', ');
+    return mine?`<span class="wchip chance">🏆 독점 찬스! <b>${cells}</b>만 가지면 <b>${t.kind}</b></span>`:`<span class="wchip danger" style="--pc:${t.p.color}">⚠️ 독점 위험! <b>${G.players.indexOf(t.p)+1}번 ${escH(t.p.name)}</b> — <b>${cells}</b> 1칸 남음 (${t.kind})</span>`});
+  if(G.fest>=0){const i=G.fest,mul=festMult(i),c=G.cells[i];const base=c.owner>=0?(CELLS[i].t==='tour'?Math.round(baseToll(i)/mul):Math.round(CELLS[i].price*TOLL_K[c.level])):0;
+    chips.push(`<span class="wchip fest">🎉 축제 <b>${CELLS[i].n}</b> — 통행료 ${won(base)} × <b>${mul}</b> = <b>${won(baseToll(i))}</b></span>`)}
+  setIf(w,chips.join(''));
+  const key=new Set(th.map(t=>t.p.id+':'+t.kind+':'+t.miss[0]));
+  for(const t of th){const k=t.p.id+':'+t.kind+':'+t.miss[0];if(!MONO_SEEN.has(k)){const mine=me&&t.p===me;
+    localPop(mine?`🏆 <b>독점 찬스!</b><br>${CELLS[t.miss[0]].n}만 가지면 ${t.kind}`:`⚠️ <b>독점 위험!</b><br>${G.players.indexOf(t.p)+1}번 ${escH(t.p.name)} — ${CELLS[t.miss[0]].n} 1칸 남음 (${t.kind})`,mine?'chance':'danger')}}
+  MONO_SEEN=key;
+  if(G.fest!==FEST_SEEN){if(G.fest>=0){const i=G.fest,mul=festMult(i);localPop(`🎉 <b>${CELLS[i].n} 축제 개최!</b><br>통행료 ×${mul} → <b>${won(baseToll(i))}</b>`,'fest')}FEST_SEEN=G.fest}
+}
 // ================= 증강 발동 연출 =================
 function augBy(f){return AUGS.find(f)}
 function augNames(p,key){return p.augs.map(id=>AUGS[id]).filter(a=>a.m[key]&&!(a.cond&&!a.cond(p))).map(a=>a.n)}
