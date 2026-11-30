@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<title>증강 부루마블 v12</title>
+<title>증강 부루마블 v13</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#0b1020;font-family:'Pretendard','Malgun Gothic','Apple SD Gothic Neo',sans-serif;color:#e8ecff;overflow:hidden;width:100vw;height:100vh;user-select:none}
@@ -454,6 +454,16 @@ body{background:linear-gradient(160deg,#e7eeff 0%,#f6efff 45%,#fff3e6 100%)}
 .chatin input:focus{border-color:#845ef7}
 .chatin .btn{min-width:64px;min-height:40px;padding:6px 10px;font-size:15px;border-bottom-width:4px}
 .pcard .augs{margin-bottom:0}
+
+/* 블랙홀·정전 상시 표시 */
+.cell.bh{box-shadow:inset 0 0 0 3px #212529,0 0 18px rgba(80,0,140,.55),0 5px 0 #3b2f7a!important}
+.cell .bhmark{position:absolute;right:3px;top:22px;width:34px;height:34px;z-index:3;pointer-events:none}
+.cell .bhmark i{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,#000,#5f3dc4,#000,#845ef7,#000);animation:bhSpin 1.6s linear infinite;box-shadow:0 0 10px #845ef7}
+.cell .bhmark i::after{content:'';position:absolute;inset:9px;border-radius:50%;background:#000}
+.cell .bhmark span{position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);font-size:9px;font-weight:900;color:#fff;background:#212529;border-radius:6px;padding:0 4px;white-space:nowrap}
+@keyframes bhSpin{to{transform:rotate(360deg)}}
+.cell.bo{filter:grayscale(.85) brightness(.8)}
+.cell .bomark{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-8deg);z-index:3;background:#212529;color:#ffe066;font-size:11px;font-weight:900;padding:2px 7px;border-radius:7px;white-space:nowrap;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.4)}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
@@ -472,7 +482,7 @@ body{background:linear-gradient(160deg,#e7eeff 0%,#f6efff 45%,#fff3e6 100%)}
       <button class="btn gray" onclick="showHelp()">게임 방법</button>
       <button class="btn gray" onclick="showDex()">증강 · 시너지 도감</button>
     </div>
-    <div class="ver">v12</div>
+    <div class="ver">v13</div>
   </div>
 
   <div id="lobby" class="screen">
@@ -1276,7 +1286,7 @@ function buildBoard(){
   });
   const ce=document.createElement('div');ce.id='center';
   ce.innerHTML=`${KOREA_WM}<div id="ctitle">증강 부루마블</div><div id="cinfo"></div>
-  <div id="dice"><div class="cube" id="d1">${cubeHTML()}</div><div class="cube" id="d2">${cubeHTML()}</div></div>
+  <div id="dice"><div class="cube" id="d1">${cubeHTML()}</div><div class="cube" id="d2">${cubeHTML()}</div><div class="cube" id="d3" style="display:none">${cubeHTML()}</div></div>
   <div id="potline"></div>
   <div id="prompt"><div id="ptext"></div><div id="pbtns"></div></div>`;
   b.appendChild(ce);
@@ -1315,7 +1325,10 @@ function renderCells(){
     if(owner)cls+=' owned';
     if(G.pickSet&&G.pickSet.includes(i))cls+=' pickable';
     const toll=(cell.price&&owner)?baseToll(i):0;
-    const key=[cls,c.owner,c.level,toll,G.fest===i?1:0,i===29?G.pot:0].join('|');
+    const isBH=!!(G.blackhole&&G.blackhole.i===i&&c.owner===G.blackhole.owner);
+    const isBO=!!(G.blackout&&G.blackout[i]>=G.round);
+    if(isBH)cls+=' bh';if(isBO)cls+=' bo';
+    const key=[cls,c.owner,c.level,toll,G.fest===i?1:0,i===29?G.pot:0,isBO?G.blackout[i]:0].join('|');
     if(CELLCACHE[i]!==key){
       CELLCACHE[i]=key;
       const grew=PREVLV[i]!==undefined&&PREVLV[i]!==c.level&&c.level>0;
@@ -1329,6 +1342,8 @@ function renderCells(){
       if(cell.price){if(owner)h+=`<span class="toll">₩ ${toll.toLocaleString()}</span>`;else h+=`<span class="price">${cell.price}</span>`}
       if(i===29&&G.pot)h+=`<div class="price">기금 ${G.pot}</div>`;
       if(G.fest===i)h+=`<div class="fest">🎉</div>`;
+      if(isBH)h+=`<div class="bhmark" title="블랙홀: 걸리면 통행료 ×2 + 무인도"><i></i><span>블랙홀</span></div>`;
+      if(isBO)h+=`<div class="bomark" title="정전: ${G.blackout[i]}라운드까지 통행료 0">🔌 정전 ~${G.blackout[i]}R</div>`;
       if(owner)h+=`<div class="flag" style="--fc:${owner.color}"></div>`;
       d.className=cls;d.innerHTML=h;
       if(owner)d.style.setProperty('--oc',owner.color);else d.style.removeProperty('--oc');
@@ -1412,9 +1427,10 @@ const FX={
   anim(el,kf,ms,easing){return el.animate(kf,{duration:FX.d(ms),easing:easing||'cubic-bezier(.34,1.56,.64,1)',fill:'forwards'}).finished.catch(()=>{})},
   spawn(x,y,vx,vy,c,o={}){if(PART.length>=40)PART.shift();PART.push({x,y,vx,vy,c,life:1,dec:o.dec||0.015+Math.random()*0.01,s:o.s||4+Math.random()*5,g:o.g??0.15,r:o.r});if(!partRun){partRun=true;requestAnimationFrame(partLoop)}},
   burst(x,y,n,cols,o={}){for(let k=0;k<n;k++){const a=Math.random()*Math.PI*2,sp=(o.sp||5)*(0.4+Math.random());FX.spawn(x,y,Math.cos(a)*sp,Math.sin(a)*sp-(o.up||2),cols[k%cols.length],o)}},
-  async dice(a,b){
-    const cs=[document.getElementById('d1'),document.getElementById('d2')];
-    await Promise.all([a,b].map((v,k)=>{const[x,y]=SHOW[v];const c=cs[k];c.getAnimations().forEach(z=>z.cancel());
+  async dice(a,b,c){
+    const d3=document.getElementById('d3');if(d3)d3.style.display=c?'block':'none';
+    const cs=[document.getElementById('d1'),document.getElementById('d2'),d3];
+    await Promise.all((c?[a,b,c]:[a,b]).map((v,k)=>{const[x,y]=SHOW[v];const c=cs[k];c.getAnimations().forEach(z=>z.cancel());
       const sx=360*(2+k)+x,sy=360*(2-k)+y;c.style.transform=`rotateX(${x}deg) rotateY(${y}deg)`;
       return c.animate([{transform:'translateY(0) rotateX(0deg) rotateY(0deg)'},{transform:`translateY(-55px) rotateX(${sx*0.5}deg) rotateY(${sy*0.6}deg)`,offset:.45},{transform:`translateY(0) rotateX(${sx}deg) rotateY(${sy}deg)`,offset:.8},{transform:`translateY(-14px) rotateX(${sx}deg) rotateY(${sy}deg)`,offset:.9},{transform:`translateY(0) rotateX(${sx}deg) rotateY(${sy}deg)`}],{duration:FX.d(750),easing:'ease-out'}).finished.catch(()=>{})}));
     const dz=document.getElementById('dice');dz.classList.remove('land');void dz.offsetWidth;dz.classList.add('land');
@@ -1613,7 +1629,7 @@ async function startMulti(){
   log(`🌐 멀티 게임 시작! (사람 ${NET.lobby.length}명 + AI ${total-NET.lobby.length}명) 모두 첫 증강을 고릅니다.`);
   gameLoop();
 }
-function snap(){return{players:G.players.map(p=>{const o={};for(const k in p)if(k[0]!=='_')o[k]=p[k];return o}),cells:G.cells,turn:G.turn,round:G.round,limit:G.limit,pot:G.pot,fest:G.fest,over:G.over}}
+function snap(){return{players:G.players.map(p=>{const o={};for(const k in p)if(k[0]!=='_')o[k]=p[k];return o}),cells:G.cells,turn:G.turn,round:G.round,limit:G.limit,pot:G.pot,fest:G.fest,over:G.over,blackhole:G.blackhole||null,blackout:G.blackout||{}}}
 function sendState(){if(NET.mode==='host'&&NET.conns.length&&G)bcast({t:'state',s:snap()})}
 function encArg(a){
   if(a instanceof Element)return{_el:a.id};
@@ -1689,7 +1705,7 @@ function applyState(s){
     return;
   }
   s.players.forEach((sp,k)=>{const p=G.players[k];for(const key in sp)p[key]=sp[key];p.human=(p.id===NET.myId)});
-  G.cells=s.cells;G.turn=s.turn;G.round=s.round;G.limit=s.limit;G.pot=s.pot;G.fest=s.fest;G.over=s.over;
+  G.cells=s.cells;G.turn=s.turn;G.round=s.round;G.limit=s.limit;G.pot=s.pot;G.fest=s.fest;G.over=s.over;G.blackhole=s.blackhole;G.blackout=s.blackout;
   render();
 }
 async function handleReq(d){
@@ -1979,7 +1995,7 @@ async function takeTurn(p){
     if(mode.mode==='fate'){[a,b]=splitSum(mode.n);await FX.dice(a,b)}
     else if(mode.mode==='half'){a=rnd(6)+1;b=0;await FX.dice(a,a);log(`🎲 ${pname(p)} 반쪽 주사위 → ${a}`)}
     else if(mode.mode==='triple'){
-      const t=[rnd(6)+1,rnd(6)+1,rnd(6)+1];await FX.dice(t[0],t[1]);toast(`🎲🎲🎲 ${t.join(' · ')}`,'#e3c2ff');log(`🎲 ${pname(p)} 트리플 다이스: ${t.join(', ')}`);
+      const t=[rnd(6)+1,rnd(6)+1,rnd(6)+1];await FX.dice(t[0],t[1],t[2]);toast(`🎲🎲🎲 ${t.join(' · ')}`,'#e3c2ff');log(`🎲 ${pname(p)} 트리플 다이스: ${t.join(', ')}`);
       if(t[0]===t[1]&&t[1]===t[2]){a=t[0];b=t[1];isD=true;await FX.banner('🎲 트리플!','syn')}
       else{
         const pairs=[[0,1],[0,2],[1,2]];let pi;
