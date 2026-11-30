@@ -906,6 +906,13 @@ body{background:#8FD3FF}
 #tokLayer .tok,#tokLayer .tok svg,.pcard .pav,.pcard .pav svg,.curp .cav,.curp .cav svg,#splash .face svg,.mini .mf svg{overflow:visible!important}
 #tokLayer .tok{border-radius:0!important;background:none!important;width:38px!important;height:42px!important}
 .pcard .pav{padding:1px!important}
+/* v40 오른쪽 패널 고정 레이아웃 */
+#side{height:960px!important;overflow:hidden}
+#plist{flex:0 0 auto!important;overflow:visible!important;min-height:auto!important}
+#side .panes{flex:1 1 0!important;min-height:0!important;overflow:hidden}
+.mpane{display:flex!important;flex-direction:column!important;min-height:0!important;height:100%}
+.mpane #log,.mpane #chatlog{flex:1 1 0!important;min-height:0!important;overflow-y:auto!important}
+#sidebtns{flex:0 0 auto}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
@@ -925,7 +932,7 @@ body{background:#8FD3FF}
       <button class="btn gray" onclick="showHelp()">게임 방법</button>
       <button class="btn gray" onclick="showDex()">증강 · 시너지 도감</button>
     </div>
-    <div class="ver">v39</div>
+    <div class="ver">v40</div>
   </div>
 
   <div id="lobby" class="screen">
@@ -1843,7 +1850,7 @@ function cellTip(i){
   return `<b>${cell.n}</b><br>${desc[cell.t]||''}`;
 }
 function render(){
-  if(!G)return;
+  if(!G)return;RENDER_STAMP++;
   renderCells();positionTokens();renderPlayers();
   {const b=document.getElementById('board');if(b)b.classList.toggle('picking',!!G.pickSet)}
   try{renderAlerts()}catch(e){}
@@ -2691,7 +2698,7 @@ function aiSay(p,lines){
 
 // ================= 독점 찬스/위험 감지 (화면 표시 전용) =================
 function monoThreats(){
-  if(!G)return[];const out=[];
+  if(!G)return[];if(G._thrStamp===RENDER_STAMP&&G._thr)return G._thr;const out=[];
   const can=(p,i)=>{const c=G.cells[i];return c.owner<0||(c.owner!==p.id&&c.level<4)};
   for(const p of alive()){
     const full=Object.keys(GROUPS).filter(g=>CELLS.every((c,i)=>c.g!==g||G.cells[i].owner===p.id));
@@ -2699,9 +2706,9 @@ function monoThreats(){
     for(const sd of SIDES){const miss=sd.filter(i=>G.cells[i].owner!==p.id);if(miss.length===1&&can(p,miss[0]))out.push({p,kind:'라인 독점',miss})}
     {const miss=TOURS.filter(i=>G.cells[i].owner!==p.id);if(miss.length===1&&can(p,miss[0]))out.push({p,kind:'관광지 독점',miss})}
   }
-  return out;
+  G._thr=out;G._thrStamp=RENDER_STAMP;return out;
 }
-let MONO_SEEN=new Set(),FEST_SEEN=-1;
+let MONO_SEEN=new Set(),FEST_SEEN=-1,RENDER_STAMP=0;
 function localPop(html,cls){const st=document.getElementById('stage');if(!st)return;const n=st.querySelectorAll('.lpop').length;const d=document.createElement('div');d.className='lpop '+(cls||'');d.innerHTML=html;d.style.top=(118+n*54)+'px';st.appendChild(d);
   d.animate([{opacity:0,transform:'translate(-50%,-30px) scale(.8)'},{opacity:1,transform:'translate(-50%,0) scale(1)',offset:.12},{opacity:1,transform:'translate(-50%,0) scale(1)',offset:.85},{opacity:0,transform:'translate(-50%,-10px)'}],{duration:2600,fill:'forwards'}).finished.catch(()=>{}).then(()=>d.remove())}
 function festMult(i){const c=G.cells[i];if(c.owner<0)return 2;const m=mods(G.players[c.owner]);return 2+m.festX+(m.festFan?0.5:0)}
