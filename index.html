@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<title>증강 부루마블 v15</title>
+<title>증강 부루마블 v16</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#0b1020;font-family:'Pretendard','Malgun Gothic','Apple SD Gothic Neo',sans-serif;color:#e8ecff;overflow:hidden;width:100vw;height:100vh;user-select:none}
@@ -524,7 +524,7 @@ body{background:linear-gradient(160deg,#e7eeff 0%,#f6efff 45%,#fff3e6 100%)}
       <button class="btn gray" onclick="showHelp()">게임 방법</button>
       <button class="btn gray" onclick="showDex()">증강 · 시너지 도감</button>
     </div>
-    <div class="ver">v15</div>
+    <div class="ver">v16</div>
   </div>
 
   <div id="lobby" class="screen">
@@ -1235,20 +1235,36 @@ const SYN={}; // 시너지 시스템 제거 (v12)
 const CAPS={tollIn:100,tollOut:50,buyDisc:50,buildDisc:50,lmDisc:50,toCost:50,toBonus:30,dbl:30,interest:10,rentSkim:20,tourIn:120,sellRate:40,festX:3,ctrl:50};
 
 // ---- 황금열쇠 카드 ----
+// 황금열쇠: w = 뽑힐 가중치 (합계 100 → 그대로 % 확률)
 const KEYS=[
- {n:'복권 당첨',d:'은행에서 150만 획득',good:1,f:async p=>{gain(p,150)}},
- {n:'병원비',d:'100만 지불',good:0,f:async p=>{await pay(p,100,null)}},
- {n:'무인도 표류',d:'무인도로 이동',good:0,f:async p=>{await goIsland(p)}},
- {n:'뒤로 가기',d:'3칸 뒤로 이동',good:0,f:async p=>{p.pos=(p.pos-3+N)%N;render();await sleep(300);await resolve(p)}},
- {n:'고속버스 귀향',d:'출발 칸으로 이동 (월급 지급)',good:1,f:async p=>{await moveTo(p,0)}},
- {n:'우주선 탑승',d:'우주여행 칸으로 이동',good:1,f:async p=>{await moveTo(p,24);await resolve(p)}},
- {n:'축제 초대장',d:'축제 칸으로 이동',good:1,f:async p=>{await moveTo(p,16);await resolve(p)}},
- {n:'생일 축하',d:'다른 모든 플레이어에게 50만씩 받음',good:1,f:async p=>{for(const q of alive())if(q!==p)await pay(q,50,p)}},
- {n:'한턱 쏘기',d:'다른 모든 플레이어에게 50만씩 줌',good:0,f:async p=>{for(const q of alive())if(q!==p)await pay(p,50,q)}},
- {n:'행운의 증강',d:'즉시 증강 1개 추가 선택',good:1,f:async p=>{await doPick(p,true)}},
- {n:'등기 보안 강화',d:'인수 방어 1회 충전',good:1,f:async p=>{p.toProt++}},
- {n:'세무 조사',d:'보유 현금의 10% 납부 (사회복지기금으로)',good:0,f:async p=>{const v=Math.round(p.cash*0.1);await pay(p,v,null);G.pot+=v}}
+ // ---- 좋은 카드 (합계 56%) ----
+ {n:'복권 당첨',d:'은행에서 100만 획득',good:1,w:8,f:async p=>{gain(p,100)}},
+ {n:'장학금',d:'은행에서 60만 획득',good:1,w:8,f:async p=>{gain(p,60)}},
+ {n:'노벨상 수상',d:'은행에서 200만 획득',good:1,w:2,f:async p=>{gain(p,200)}},
+ {n:'보너스 월급',d:'월급(200만)을 한 번 더 받음',good:1,w:4,f:async p=>{gain(p,SALARY)}},
+ {n:'생일 축하',d:'다른 모든 플레이어에게 30만씩 받음',good:1,w:5,f:async p=>{for(const q of alive())if(q!==p)await pay(q,30,p)}},
+ {n:'고속버스 귀향',d:'출발 칸으로 이동 (월급 지급)',good:1,w:5,f:async p=>{await moveTo(p,0)}},
+ {n:'앞으로 3칸',d:'3칸 앞으로 이동',good:1,w:4,f:async p=>{await moveSteps(p,3);await resolve(p)}},
+ {n:'관광 여행',d:'가장 가까운 앞쪽 관광지로 이동',good:1,w:4,f:async p=>{let d=p.pos;do{d=(d+1)%N}while(!TOURS.includes(d));await moveTo(p,d);await resolve(p)}},
+ {n:'우주선 탑승',d:'우주여행 칸으로 이동',good:1,w:3,f:async p=>{await moveTo(p,24);await resolve(p)}},
+ {n:'축제 초대장',d:'축제 칸으로 이동',good:1,w:3,f:async p=>{await moveTo(p,16);await resolve(p)}},
+ {n:'무료 통행권',d:'다음 1번 통행료를 면제 (방어막 1회)',good:1,w:4,f:async p=>{p.dome=(p.dome||0)+1}},
+ {n:'등기 보안 강화',d:'인수 방어 1회 충전',good:1,w:3,f:async p=>{p.toProt++}},
+ {n:'행운의 증강',d:'즉시 실버 증강 1개 추가 선택',good:1,w:3,f:async p=>{await doPick(p,true,'S')}},
+ // ---- 나쁜 카드 (합계 44%) ----
+ {n:'병원비',d:'60만 지불',good:0,w:7,f:async p=>{const v=await pay(p,60,null);G.pot+=v}},
+ {n:'과속 벌금',d:'40만을 사회복지기금에 냄',good:0,w:6,f:async p=>{const v=await pay(p,40,null);G.pot+=v}},
+ {n:'한턱 쏘기',d:'다른 모든 플레이어에게 30만씩 줌',good:0,w:4,f:async p=>{for(const q of alive())if(q!==p)await pay(p,30,q)}},
+ {n:'세무 조사',d:'보유 현금의 10% 납부 (사회복지기금으로)',good:0,w:4,f:async p=>{const v=Math.round(p.cash*0.1);await pay(p,v,null);G.pot+=v}},
+ {n:'건물 수리비',d:'내 건물 1단계마다 15만 지불 (랜드마크는 4단계)',good:0,w:5,f:async p=>{let lv=0;G.cells.forEach(c=>{if(c.owner===p.id)lv+=c.level});if(lv){const v=await pay(p,lv*15,null);G.pot+=v;log(`${pname(p)} 🔧 건물 ${lv}단계 수리비 ${won(lv*15)}`)}else log(`${pname(p)} 🔧 건물이 없어 수리비 없음`)}},
+ {n:'바가지 요금',d:'다음에 내는 통행료가 2배',good:0,w:4,f:async p=>{p.bagaji=1}},
+ {n:'무인도 표류',d:'무인도로 이동',good:0,w:4,f:async p=>{await goIsland(p)}},
+ {n:'뒤로 가기',d:'3칸 뒤로 이동',good:0,w:4,f:async p=>{p.pos=(p.pos-3+N)%N;render();await sleep(300);await resolve(p)}},
+ {n:'반액 대매출',d:'내 가장 비싼 땅(랜드마크 제외)을 투자액의 반값에 은행에 팜',good:0,w:3,f:async p=>{const own=G.cells.map((c,i)=>i).filter(i=>G.cells[i].owner===p.id&&G.cells[i].level<4).sort((a,b)=>G.cells[b].invested-G.cells[a].invested);if(!own.length){log(`${pname(p)} 팔 땅이 없어 무효`);return}const i=own[0],c=G.cells[i],v=Math.round(c.invested/2);p.cash+=v;log(`💸 ${pname(p)} ${CELLS[i].n} 반액 매각 (+${won(v)})`);c.owner=-1;c.level=0;c.invested=0;if(G.fest===i)G.fest=-1;render();await FX.stamp(i,'매각')}},
+ {n:'지진',d:'내 건물 하나가 1단계 무너짐 (랜드마크 제외)',good:0,w:3,f:async p=>{const own=G.cells.map((c,i)=>i).filter(i=>G.cells[i].owner===p.id&&G.cells[i].level>0&&G.cells[i].level<4);if(!own.length){log(`${pname(p)} 무너질 건물이 없음`);return}const i=own[rnd(own.length)],c=G.cells[i];c.invested=Math.max(CELLS[i].price,c.invested-Math.round(CELLS[i].price*BUILD_K[c.level]));c.level--;log(`🌋 ${pname(p)} ${CELLS[i].n} 건물이 무너짐 (${LV_NAMES[c.level+1]} → ${LV_NAMES[c.level]})`);render();shakeBoard()}}
 ];
+function drawKey(){const tot=KEYS.reduce((a,k)=>a+k.w,0);let r=Math.random()*tot;for(const k of KEYS){r-=k.w;if(r<0)return k}return KEYS[0]}
+
 
 // ---- AI 성격 ----
 const PERS=[
@@ -2132,8 +2148,8 @@ async function resolve(p){
     else if(c.owner===p.id){if(cell.t==='land')await offerBuild(p,i,false)}
     else await payToll(p,i);
   }else if(cell.t==='key'){
-    let k=KEYS[rnd(KEYS.length)];
-    if(!k.good&&mods(p).keyGood){log(`${pname(p)} 🔑 '${k.n}' → 점쟁이 예언으로 다시 뽑기`);k=KEYS[rnd(KEYS.length)]}
+    let k=drawKey();
+    if(!k.good&&mods(p).keyGood){log(`${pname(p)} 🔑 '${k.n}' → 점쟁이 예언으로 다시 뽑기`);k=drawKey()}
     log(`${pname(p)} 🔑 황금열쇠 <b>${k.n}</b> — ${k.d}`);
     await FX.keyCard(k);
     if(p.human)await ask(`🔑 <b>${k.n}</b><br>${k.d}`,[{label:'확인',v:1}]);
@@ -2195,6 +2211,7 @@ async function payToll(p,i){
   if(G.blackout&&G.blackout[i]>=G.round&&t>0){log(`🔌 ${CELLS[i].n} 정전 중 — 통행료 없음`);toast('🔌 정전 중이라 통행료 0','#cfe3ff');t=0}
   const bh=G.blackhole&&G.blackhole.i===i&&G.blackhole.owner===owner.id;
   if(bh&&t>0){t*=2;log(`🕳️ ${CELLS[i].n} 블랙홀! 통행료 ×2`);FX.vignette()}
+  if(t>0&&p.bagaji){p.bagaji=0;t*=2;log(`🪣 ${pname(p)} 바가지 요금! 통행료 2배 (${won(t)})`);toast('🪣 바가지 요금 ×2','#ffb3b3')}
   if(t>0&&p.dome>0){p.dome--;toast(`🛡️ ${p.name} 방어막 돔!`,'#cfe3ff');log(`🛡️ ${pname(p)} 방어막 돔으로 통행료 ${won(t)} 차단 (남은 ${p.dome}회)`);await FX.stamp(i,'방어!');t=0}
   if(t>0&&pm.rebuild&&CELLS[i].t==='land'&&c.level>0&&c.level<4&&(!p.acts.rebuild||p.acts.rebuild.ready<=G.round)){
     let yes;
@@ -2277,10 +2294,10 @@ function drawOneAug(p,tier,exclude){
   if(!pool.length)return null;
   return pool[rnd(pool.length)].id;
 }
-async function doPick(p,bonus){
+async function doPick(p,bonus,forceTier){
   if(!bonus)p.pending--;
   const before={};for(const t in SYN)before[t]=synLv(p,t);
-  let tier=rollTier(p);let opts=drawAugs(p,tier,[]);
+  let tier=forceTier||rollTier(p);let opts=drawAugs(p,tier,[]);
   if(!opts.length){for(const t of ['P','G','S']){opts=drawAugs(p,t,[]);if(opts.length){tier=t;break}}}
   if(!opts.length){log(`${pname(p)} 더 받을 증강이 없음`);return}let rerolls=1;let choice;
   if(p.human)choice=await augModal(p,tier,opts);
