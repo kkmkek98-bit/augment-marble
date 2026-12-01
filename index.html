@@ -1104,6 +1104,12 @@ body{background:#8FD3FF}
 #board #cell11 .sic,#board #cell29 .sic{transform:scale(.7)!important;margin:0!important;flex:0 0 auto}
 #board #cell11 .nm,#board #cell29 .nm{font-size:15px!important;letter-spacing:-1px}
 #board #cell29 .price{display:none}
+/* v50 가운데 판 세로 배치: 라운드 → 여백 → 주사위 → 여백 → 행동/방금 일어난 일 */
+#center{justify-content:space-evenly!important;padding:28px 34px!important;gap:0!important}
+#center #cinfo{margin-top:8px!important}
+#center #dice{transform:scale(1.15)!important;margin:10px 0!important}
+#center #prompt{flex:0 0 auto!important;min-height:230px!important}
+#recent{font-size:16px!important}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
@@ -1123,7 +1129,7 @@ body{background:#8FD3FF}
       <button class="btn gray" onclick="showHelp()">게임 방법</button>
       <button class="btn gray" onclick="showDex()">증강 · 시너지 도감</button>
     </div>
-    <div class="ver">v49</div>
+    <div class="ver">v50</div>
   </div>
 
   <div id="lobby" class="screen">
