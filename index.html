@@ -1025,6 +1025,29 @@ body{background:#8FD3FF}
 #side .pcard .pav{width:38px!important;height:40px!important;flex:0 0 auto}
 #sidebtns .btn{font-size:14px!important;white-space:nowrap;padding:6px 4px!important}
 #fastBtn{font-size:12px!important;letter-spacing:-.5px}
+
+/* ===== v45 종료 순위표 · 승리 취소 연출 ===== */
+#endModal{background:radial-gradient(circle at 50% 40%,rgba(255,236,170,.55),rgba(43,33,64,.78))!important}
+.endpanel{width:960px;max-height:960px;overflow:auto;background:linear-gradient(#FFF9DB,#FFE066);border:5px solid #2B2140;border-radius:26px;box-shadow:0 10px 0 #2B2140,0 24px 60px rgba(0,0,0,.4);padding:0 22px 18px;color:#2B2140;display:flex;flex-direction:column;align-items:center;gap:12px;animation:bmIn .35s cubic-bezier(.3,1.5,.5,1)}
+.ep-head{align-self:stretch;margin:0 -22px;padding:12px 0;text-align:center;background:linear-gradient(#FFD43B,#FAB005);border-bottom:5px solid #2B2140;border-radius:20px 20px 0 0;font-family:var(--disp);font-size:40px;color:#fff;-webkit-text-stroke:5px #2B2140;paint-order:stroke;text-shadow:0 5px 0 #2B2140}
+.endpanel .rank{width:100%!important;gap:8px!important}
+.endpanel .rrow{background:var(--pc)!important;border:3px solid #2B2140!important;border-left:3px solid #2B2140!important;border-radius:16px!important;box-shadow:0 4px 0 #2B2140;color:#fff;padding:8px 16px!important;font-size:20px!important;flex-wrap:wrap;gap:6px 12px!important}
+.endpanel .rrow b{font-family:var(--disp);font-weight:400;font-size:26px;-webkit-text-stroke:4px #2B2140;paint-order:stroke}
+.endpanel .rrow>span:nth-of-type(3){font-family:var(--disp);font-size:24px;-webkit-text-stroke:4px #2B2140;paint-order:stroke}
+.endpanel .rrow .rk{font-size:34px!important;width:48px!important;text-align:center;-webkit-text-stroke:4px #2B2140;paint-order:stroke}
+.endpanel .rbadge{width:40px;height:44px;display:block}
+.endpanel .raugs{flex-basis:100%;display:flex;flex-wrap:wrap;gap:3px}
+.endpanel .raugs .aug{font-style:normal;font-size:12px!important;padding:1px 7px!important;border:2px solid #2B2140!important;border-radius:9px;margin:0!important}
+.endpanel .hl{width:100%!important;gap:8px!important}
+.endpanel .hl div{background:#fff!important;border:2.5px solid #2B2140;border-radius:14px!important;box-shadow:0 3px 0 #2B2140;color:#2B2140;font-size:16px!important;font-weight:700}
+.endpanel svg{border-width:3px!important}
+.endpanel .btn{font-size:20px!important;padding:10px 28px!important}
+#board .cell.wbreak{animation:wbreak .9s ease-out!important;box-shadow:0 0 0 4px #868e96!important;filter:grayscale(1) brightness(.7)}
+@keyframes wbreak{0%{transform:scale(1.08) rotate(0)}20%{transform:scale(.94) rotate(-3deg)}40%{transform:scale(1.02) rotate(2deg)}60%{transform:rotate(-1deg)}100%{transform:none}}
+#board .cell.wsteal{box-shadow:0 0 0 5px #fff,0 0 0 9px var(--wc),0 0 30px 10px var(--wc)!important;z-index:5}
+/* 도감·규칙 창도 밝은 테마 */
+#infoModal>div:not(.sumbox){background:linear-gradient(#FFFDF4,#FFF3BF)!important;color:#2B2140!important;border:5px solid #2B2140!important;border-radius:24px!important;box-shadow:0 10px 0 #2B2140!important}
+#infoModal>div:not(.sumbox) *{color:inherit}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
@@ -1044,7 +1067,7 @@ body{background:#8FD3FF}
       <button class="btn gray" onclick="showHelp()">게임 방법</button>
       <button class="btn gray" onclick="showDex()">증강 · 시너지 도감</button>
     </div>
-    <div class="ver">v44</div>
+    <div class="ver">v45</div>
   </div>
 
   <div id="lobby" class="screen">
@@ -2154,8 +2177,15 @@ const FX={
     shakeBoard();
   },
   monoWin(set,pid,why){
-    const p=G&&G.players[pid];if(!p)return;set.forEach((i,k)=>setTimeout(()=>{const el=cellEl(i);if(!el)return;el.style.setProperty('--wc',p.color);el.classList.add('wglow');const c=FX.center(el);FX.burst(c.x,c.y,10,[p.color,'#FFD43B','#fff'],{sp:6,up:3})},FX.d(180*k)));
+    const p=G&&G.players[pid];if(!p)return;G._winSet=set;set.forEach((i,k)=>setTimeout(()=>{const el=cellEl(i);if(!el)return;el.style.setProperty('--wc',p.color);el.classList.add('wglow');const c=FX.center(el);FX.burst(c.x,c.y,10,[p.color,'#FFD43B','#fff'],{sp:6,up:3})},FX.d(180*k)));
     setTimeout(()=>{FX.banner(`🏆 ${p.name} ${why}!`,'syn');FX.fireworks(set[0]);FX.fireworks(set[set.length-1])},FX.d(180*set.length));
+  },
+  vetoWin(set,pid,vid,steal,why){
+    const p=G&&G.players[pid],v=G&&G.players[vid];if(!p||!v)return;
+    set.forEach((i,k)=>setTimeout(()=>{const el=cellEl(i);if(!el)return;el.style.setProperty('--wc',p.color);el.classList.add('wglow')},FX.d(120*k)));
+    const t1=FX.d(120*set.length+250);
+    setTimeout(()=>{shakeBoard();FX.vignette();set.forEach(i=>{const el=cellEl(i);if(!el)return;el.classList.remove('wglow');el.classList.add('wbreak');const c=FX.center(el);FX.burst(c.x,c.y,8,['#868e96','#495057','#fff'],{sp:7,up:2});setTimeout(()=>el.classList.remove('wbreak'),FX.d(900))})},t1);
+    setTimeout(()=>{FX.splash(v,'승리 취소','P',`${p.name}의 ${why} 무효! ${CELLS[steal].n} 강탈`).then(()=>{const el=cellEl(steal);if(el){el.style.setProperty('--wc',v.color);el.classList.add('wsteal');FX.stamp(steal,'강탈!');setTimeout(()=>el.classList.remove('wsteal'),FX.d(2200))}})},t1+FX.d(500));
   },
   _sq:Promise.resolve(),
   splash(p,name,tier,sub){
@@ -2409,7 +2439,7 @@ function remoteReq(p,kind,payload,def){
 }
 function installHostProxies(){
   if(!FX_LOCAL_BANNER)FX_LOCAL_BANNER=FX.banner;
-  ['dice','banner','splash','mini','moveHint','bigToll','monoWin','vignette','coins','stamp','build','keyCard','hop','fly','wave','fireworks'].forEach(n=>{
+  ['dice','banner','splash','mini','moveHint','bigToll','monoWin','vetoWin','vignette','coins','stamp','build','keyCard','hop','fly','wave','fireworks'].forEach(n=>{
     const o=FX[n];FX[n]=function(...a){sendState();bcast({t:'fx',n,a:a.map(encArg)});return o.apply(FX,a)};
   });
   ['log','toast','floatAt','shakeBoard','flashCell','say'].forEach(n=>{const o=window[n];window[n]=function(...a){bcast({t:'call',n,a});return o.apply(null,a)}});
@@ -3472,7 +3502,7 @@ function checkWin(){
     if(v){
       v.veto--;const cand=set.filter(i=>G.cells[i].owner===p.id&&G.cells[i].level<4).sort((a,b)=>G.cells[b].invested-G.cells[a].invested);const i=cand[0]!=null?cand[0]:set.find(i=>G.cells[i].owner===p.id);
       G.cells[i].owner=v.id;if(G.blackhole&&G.blackhole.i===i)G.blackhole=null;
-      log(`🚫 ${pname(v)} 승리 취소! ${pname(p)}의 ${why} 무효 + ${CELLS[i].n} 강탈`);FX.splash(v,'승리 취소','P',`${p.name}의 ${why} 무효! ${CELLS[i].n} 강탈`);render();continue;
+      log(`🚫 ${pname(v)} 승리 취소! ${pname(p)}의 ${why} 무효 + ${CELLS[i].n} 강탈`);FX.vetoWin(set,p.id,v.id,i,why);render();continue;
     }
     G._winSet=set;FX.monoWin(set,p.id,why);
     return endGame(`${p.name} ${why}!`,p);
@@ -3485,8 +3515,8 @@ function endGame(reason,winner){
   const tIn=top(p=>p.stats.tollIn),tOut=top(p=>p.stats.tollOut),to=top(p=>p.stats.bigTO),gl=top(p=>p.stats.gambleLoss),au=top(p=>p.augs.filter(id=>AUGS[id].t==='P').length);
   const n=ranked.length;
   const md=document.getElementById('endModal');
-  md.innerHTML=`<div class="mtitle">🏆 ${reason}</div>
-  <div class="rank">${ranked.map((p,k)=>`<div class="rrow" style="--pc:${p.color};animation-delay:${(n-1-k)*380}ms"><span class="rk">${k+1}</span><b style="flex:1">${p.name}${k===0?' <span class="crown">👑</span> MVP':''}${p.alive?'':' (파산)'}</b><span>총자산 ${won(asset(p))}</span><span style="font-size:14px;color:#aab3e8">${p.augs.map(id=>AUGS[id].n).join(', ')}</span></div>`).join('')}</div>
+  md.innerHTML=`<div class="endpanel"><div class="ep-head">🏆 ${reason}</div>
+  <div class="rank">${ranked.map((p,k)=>`<div class="rrow" style="--pc:${p.color};animation-delay:${(n-1-k)*380}ms"><span class="rk">${['🥇','🥈','🥉'][k]||k+1}</span><span class="rbadge">${tokFace(p)}</span><b style="flex:1">${p.name}${k===0?' <span class="crown">👑</span> MVP':''}${p.alive?'':' (파산)'}</b><span>총자산 ${won(asset(p))}</span><span class="raugs">${p.augs.map(id=>`<i class="aug ${AUGS[id].t}">${AUGS[id].n}</i>`).join('')}</span></div>`).join('')}</div>
   <div class="hl" style="animation:rin .5s ${n*380}ms backwards">
    <div>💰 통행료 수입왕: <b>${tIn.name}</b> (${won(tIn.stats.tollIn)})</div>
    <div>😭 가장 운 나빴던 사람: <b>${tOut.name}</b> (통행료 ${won(tOut.stats.tollOut)} 지불)</div>
@@ -3497,7 +3527,7 @@ function endGame(reason,winner){
    <div>🏗️ 랜드마크 왕: <b>${top(p=>G.cells.filter(c=>c.owner===p.id&&c.level===4).length).name}</b></div>
   </div>
   <div style="margin:10px 0">${assetChart()}</div>
-  <div style="display:flex;gap:12px"><button class="btn gold" onclick="location.reload()">메인으로</button><button class="btn gray" onclick="document.getElementById('endModal').classList.remove('on')">보드 보기</button></div>`;
+  <div style="display:flex;gap:12px"><button class="btn gold" onclick="location.reload()">메인으로</button><button class="btn gray" onclick="document.getElementById('endModal').classList.remove('on')">보드 보기</button></div></div>`;
   setTimeout(()=>{md.classList.add('on');setTimeout(()=>FX.confetti(),(n-1)*380+300)},G._winSet?2600:0);
 }
 
