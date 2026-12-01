@@ -1149,7 +1149,7 @@ body{background:#8FD3FF}
       <button class="btn gray" onclick="showHelp()">게임 방법</button>
       <button class="btn gray" onclick="showDex()">증강 · 시너지 도감</button>
     </div>
-    <div class="ver">v52</div>
+    <div class="ver">v53</div>
   </div>
 
   <div id="lobby" class="screen">
@@ -3121,7 +3121,7 @@ function showHints(p){
   const recs=Object.entries(ev).filter(([k,e])=>e.kind==='rec'&&e.score>=2).sort((a,b)=>b[1].score-a[1].score).slice(0,3).map(x=>+x[0]);
   for(const k in ev){const e=ev[k];const el=cellEl(e.i);if(!el)continue;
     let cls=e.kind==='bust'?'hbust':e.kind==='sell'?'hsell':recs.includes(+k)?'hrec':'';if(!cls)continue;
-    el.classList.add(cls);const tag=document.createElement('div');tag.className='htag '+cls;tag.innerHTML=`${e.why}<small>${k}칸 · ${Math.round(DICE_P[k]/36*100)}%</small>`;
+    el.classList.add(cls);const tag=document.createElement('div');tag.className='htag '+cls;tag.innerHTML=`${e.why}`;
     const r=FX.rect(el);tag.style.left=Math.min(1080,Math.max(110,r.x+r.w/2))+'px';tag.style.top=(r.y+r.h*0.5)+'px';STAGE().appendChild(tag);marks.push([el,cls,tag])}
   return{ev,clear:()=>marks.forEach(([el,c,t])=>{el.classList.remove(c);t.remove()})};
 }
