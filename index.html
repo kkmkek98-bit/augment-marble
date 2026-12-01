@@ -1136,6 +1136,11 @@ body{background:#8FD3FF}
 .bmwait{font-size:18px;font-weight:800;color:#495057}
 #tokLayer .tok.zoom{filter:drop-shadow(0 0 10px #74C0FC) drop-shadow(0 0 4px #fff)!important}
 .dnum{position:absolute;transform:translate(-50%,-50%);z-index:63;min-width:26px;height:26px;padding:0 5px;border-radius:13px;background:var(--pc);color:#fff;border:2.5px solid #2B2140;box-shadow:0 2px 0 #2B2140;font-family:var(--disp);font-size:17px;line-height:21px;text-align:center;pointer-events:none}
+
+/* ===== v59 굴리기 전 표시 정리 ===== */
+.dnum{min-width:20px!important;height:20px!important;font-size:13px!important;line-height:15px!important;border-width:2px!important;padding:0 3px!important;box-shadow:0 1px 0 #2B2140!important}
+.htag{font-size:11px!important;padding:1px 6px!important;border-width:2px!important;box-shadow:0 2px 0 #2B2140!important;max-width:120px;overflow:hidden;text-overflow:ellipsis}
+.lpop{font-size:15px!important;padding:5px 14px!important}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
@@ -1155,7 +1160,7 @@ body{background:#8FD3FF}
       <button class="btn gray" onclick="showHelp()">게임 방법</button>
       <button class="btn gray" onclick="showDex()">증강 · 시너지 도감</button>
     </div>
-    <div class="ver">v58</div>
+    <div class="ver">v59</div>
   </div>
 
   <div id="lobby" class="screen">
@@ -1799,7 +1804,7 @@ const LV_NAMES=['땅','별장','빌딩','호텔','랜드마크'];
 const LV_IC=['','🏠','🏢','🏨','🗼'];
 const BUILD_K=[0,0.5,0.75,1.0,1.25];
 const TOLL_K=[0.4,0.9,1.7,2.7,4.0];
-const START_CASH=1200, SALARY=300, QA_FINE=120, ISLAND_TURNS=2, MAX_PICKS=5;
+const START_CASH=1200, SALARY=300, QA_FINE=180, ISLAND_TURNS=2, MAX_PICKS=5;
 const TIER_NAME={S:'실버',G:'골드',P:'프리즘'};
 const TIER_P=[[70,27,3],[55,38,7],[40,48,12],[30,52,18],[20,55,25]];
 
@@ -1813,7 +1818,7 @@ function A(n,t,tags,d,m,g,condFn){
   AUGS.push(a);
 }
 // 실버
-A('용돈 인상','S',['경제'],'출발 칸 통과 시 월급 +60만',{salary:60});
+A('용돈 인상','S',['경제'],'출발 칸 통과 시 월급 +90만',{salary:90});
 A('정기 적금','S',['경제'],'출발 칸 통과 시 보유 현금의 2% 이자 (최대 150만)',{interest:2});
 A('할인 쿠폰','S',['건설'],'건설비 -10%',{buildDisc:10});
 A('청약 당첨','S',['경제'],'땅 구매가 -12%',{buyDisc:12});
@@ -1823,22 +1828,22 @@ A('협상 기술','S',['인수'],'인수 비용 -10%',{toCost:10});
 A('행운의 주사위','S',['이동'],'더블 확률 +6%',{dbl:6});
 A('굴러라','S',['이동'],'주사위 합이 4 이하면 자동으로 1회 다시 굴림',{lowReroll:1});
 A('관광 가이드','S',['관광'],'관광지 통행료 수입 +20%',{tourIn:20});
-A('복권 한 장','S',['도박'],'즉시 0~400만 랜덤 획득',{lottery:1});
+A('복권 한 장','S',['도박'],'즉시 0~600만 랜덤 획득',{lottery:1});
 A('소매치기','S',['방해'],'다른 플레이어끼리 통행료가 오가면 그 금액의 4%를 은행에서 받음',{rentSkim:4});
 A('축제 기획자','S',['축제'],'내 축제 땅 통행료 배율 +0.5',{festX:0.5});
-A('영동고속도로','S',['테마','이동'],'[강원 땅 보유 시] 월급 +80만',{salary:80},'sub');
+A('영동고속도로','S',['테마','이동'],'[강원 땅 보유 시] 월급 +120만',{salary:120},'sub');
 A('산골 인심','S',['테마','방어'],'[강원 땅 보유 시] 내는 통행료 -10%',{tollOut:10},'sub');
 A('충청 양반 협상','S',['테마','인수'],'[충청 땅 보유 시] 인수 비용 -15%',{toCost:15},'fps');
 A('남도 인심','S',['테마','방어'],'[전라 땅 보유 시] 내는 통행료 -12%',{tollOut:12},'liar');
 A('경상도 뚝심','S',['테마','방어'],'[경상 땅 보유 시] 내는 통행료 -10%, 매각가 +10%',{tollOut:10,sellRate:10},'bump');
 A('해운대 파도타기','S',['테마','이동'],'[부산·울산 땅 보유 시] 더블 확률 +8%',{dbl:8},'ani');
-A('인천공항 직항','S',['테마','이동'],'[경기 땅 보유 시] 무인도 즉시 탈출 + 월급 +40만',{islandOut:1,salary:40},'rsv');
+A('인천공항 직항','S',['테마','이동'],'[경기 땅 보유 시] 무인도 즉시 탈출 + 월급 +60만',{islandOut:1,salary:60},'rsv');
 A('강남 세무사','S',['테마','건설'],'[서울 땅 보유 시] 건설비 -15%',{buildDisc:15},'tax');
-A('시작 자금','S',['경제'],'즉시 300만 획득',{startCash:300});
-A('출석 체크','S',['경제','방어'],'월급 +40만, 내는 통행료 -3%',{salary:40,tollOut:3});
+A('시작 자금','S',['경제'],'즉시 450만 획득',{startCash:450});
+A('출석 체크','S',['경제','방어'],'월급 +60만, 내는 통행료 -3%',{salary:60,tollOut:3});
 A('리모델링','S',['건설'],'랜드마크 건설비 -20%',{lmDisc:20});
 A('부동산 앱','S',['건설','경제'],'구매가 -8%, 건설비 -5%',{buyDisc:8,buildDisc:5});
-A('보험 설계사','S',['방어'],'통행료를 300만 넘게 내면 20%를 은행에서 돌려받음',{insure:20});
+A('보험 설계사','S',['방어'],'통행료를 450만 넘게 내면 20%를 은행에서 돌려받음',{insure:20});
 A('급매 전문','S',['방어'],'파산 위기 매각 시 매각가 +15%',{sellRate:15});
 // 골드
 // 프리즘
@@ -1849,8 +1854,8 @@ A('집중 모드','S',['컨트롤','이동'],'주사위 컨트롤 +5%p, 더블 �
 const W=w=>{AUGS[AUGS.length-1].w=w};
 // ---- 실버 추가 ----
 A('전환: 골드','S',['전환'],'고르는 즉시 골드 증강 3택1을 새로 고름',{conv:'G'});W(0.5);
-A('주사위 장인','S',['이동'],'더블이 나올 때마다 +20만',{dblCash:20});
-A('무인도 휴양','S',['방어'],'무인도에서 1턴 보낼 때마다 +30만',{islandPay:30});
+A('주사위 장인','S',['이동'],'더블이 나올 때마다 +30만',{dblCash:30});
+A('무인도 휴양','S',['방어'],'무인도에서 1턴 보낼 때마다 +45만',{islandPay:45});
 A('정시 출근','S',['경제'],'출발 칸에 딱 멈추면 월급을 한 번 더 받음',{exactStart:1});
 A('황금열쇠 수집가','S',['도박'],'황금열쇠를 2장 뽑아 좋은 쪽을 고름',{key2:1});
 A('관광객','S',['관광'],'관광지 구매가 -20%',{tourBuy:20});
@@ -1868,12 +1873,12 @@ A('끌어당기기','G',['방해'],'[액티브 · 1회] 상대 1명을 내 땅�
 A('바가지 씌우기','G',['방해'],'[액티브 · 2회] 상대 1명이 다음에 내는 통행료 ×2',{act:'bagaji'});
 A('똥 투척','G',['방해'],'[액티브 · 2회] 상대 1명의 다음 턴을 쉬게 함',{act:'poop'});
 A('고양이 저주','G',['방해'],'[액티브 · 1회] 상대 1명의 액티브 증강을 2라운드 봉인',{act:'curse'});
-A('말 잡기','G',['방해'],'[자동] 상대가 있는 칸에 멈추면 그 상대를 2칸 뒤로 보내고 +30만',{catch:1});
+A('말 잡기','G',['방해'],'[자동] 상대가 있는 칸에 멈추면 그 상대를 2칸 뒤로 보내고 +45만',{catch:1});
 A('방어막 돔','G',['방어'],'[자동 · 2회] 통행료를 1번 0으로 막아 줌',{dome:2});
 A('반사 거울','G',['방어'],'[자동 · 1회] 내야 할 통행료를 땅 주인이 나에게 냄',{mirror:1});
 A('철통 등기','G',['방어'],'[자동] 내 땅 인수 비용 ×3',{toMul:1});
 A('행운의 부적','G',['방어'],'[자동 · 1회] 나쁜 황금열쇠 1번 무효',{charm:1});
-A('맷집 장사','G',['방어'],'[자동] 낸 통행료의 10% 환급 (1회 최대 100만)',{tank:10});
+A('맷집 장사','G',['방어'],'[자동] 낸 통행료의 10% 환급 (1회 최대 150만)',{tank:10});
 A('체인지','G',['인수'],'[액티브 · 1회] 내 땅과 상대 땅(랜드마크 제외)을 맞바꿈, 차액 정산',{act:'swap'});
 A('인수 할인권','G',['인수'],'[자동 · 2회] 인수할 때 비용 -50%',{toTicket:2});
 A('차익 실현','G',['경제'],'[액티브 · 1회] 내 땅 하나를 투자액의 120%에 은행에 팜',{act:'profit'});
@@ -1883,13 +1888,13 @@ A('건설 러시','G',['건설'],'바퀴 건설 제한 +1단계',{lapPlus:1});
 A('독점 예고','G',['건설'],'한 지역을 전부 가지면 그 지역 통행료 ×1.5',{fullX:1});
 A('땅 투기꾼','G',['경제'],'땅 구매가 -30%, 대신 매각가 -20%',{buyDisc:30,sellRate:-20});
 A('경매 사냥꾼','G',['인수'],'[자동] 남이 은행에 판 땅을 반값에 자동 낙찰',{auction:1});
-A('홀짝 선언','G',['도박'],'[매 굴림] 홀/짝 선언 — 맞히면 +50만, 틀리면 -30만',{oddeven:1});
+A('홀짝 선언','G',['도박'],'[매 굴림] 홀/짝 선언 — 맞히면 +80만, 틀리면 -45만',{oddeven:1});
 A('세금 환급','G',['경제'],'사회복지기금으로 낸 돈의 50% 환급',{taxBack:1});
 A('기부 천사','G',['경제'],'복지기금 칸에서 기금을 받으면 1.5배',{potX:1});
-A('감옥장','G',['방해'],'[자동] 상대가 무인도에 갈 때마다 나에게 50만',{jailer:1});
-A('감시 카메라','G',['방해'],'[자동] 상대가 액티브를 쓸 때마다 +30만',{camera:1});
+A('감옥장','G',['방해'],'[자동] 상대가 무인도에 갈 때마다 나에게 80만',{jailer:1});
+A('감시 카메라','G',['방해'],'[자동] 상대가 액티브를 쓸 때마다 +45만',{camera:1});
 A('축제 단골','G',['축제'],'축제 땅 통행료를 낼 땐 50%, 받을 땐 +50%',{festFan:1});
-A('출발 정산','G',['경제'],'출발 통과 시 내 땅 1개당 5만 (최대 50만)',{startPer:1});
+A('출발 정산','G',['경제'],'출발 통과 시 내 땅 1개당 8만 (최대 80만)',{startPer:1});
 // ---- 프리즘 34 ----
 A('전환: 혼돈','P',['전환'],'모든 증강 중 무작위 2개를 바로 얻음',{conv:'chaos'});W(0.5);
 A('판도라 상자','P',['전환'],'지금 증강을 전부 버리고, 같은 개수(최소 2개)만큼 무작위 프리즘 증강을 얻음',{conv:'pandora'});W(0.5);
@@ -1898,7 +1903,7 @@ A('트리플 다이스','P',['이동'],'[액티브 · 2회] 주사위 3개 중 2
 A('운명 조작','P',['이동'],'[액티브 · 1회] 원하는 눈(2~12)으로 이동',{act:'fate'});
 A('주사위의 신','P',['이동'],'[매 턴] 굴린 결과가 싫으면 1번 다시 굴림',{godDice:1});
 A('더블 마스터','P',['컨트롤'],'주사위 컨트롤 +30%p, 더블 다음 굴림은 컨트롤 확정',{ctrl:30,dblMaster:1});
-A('수배령','P',['방해'],'[액티브 · 2회] 상대와 숫자(1~6)를 정해 맞히면 무인도행, 틀리면 150만 지불',{act:'wanted'});
+A('수배령','P',['방해'],'[액티브 · 2회] 상대와 숫자(1~6)를 정해 맞히면 무인도행, 틀리면 220만 지불',{act:'wanted'});
 A('블랙홀','P',['방해'],'[액티브 · 1회] 내 땅에 블랙홀 — 걸리면 통행료 ×2 + 무인도',{act:'blackhole'});
 A('대폭격','P',['방해'],'[액티브 · 1회] 상대 땅 건물 2단계 철거 (랜드마크 제외)',{act:'bomb'});
 A('지진 발생','P',['방해'],'[액티브 · 1회] 모든 상대 건물 1단계씩 붕괴 (랜드마크 제외)',{act:'quake'});
@@ -1912,16 +1917,16 @@ A('자산 스왑','P',['경제'],'[액티브 · 1회] 나보다 현금 많은 �
 A('시간 역행','P',['이동'],'[액티브 · 1회] 직전 턴에 출발했던 칸으로 되돌아가서 굴림',{act:'rewind'});
 A('신도시 개발','P',['건설'],'[액티브 · 1회] 바퀴 제한 무시, 내 땅에 랜드마크 즉시 무료 완공',{act:'newtown'});
 A('천사 카드','P',['방어'],'[자동 · 1회] 통행료가 내 현금의 50% 초과면 면제 + 그 땅 반값 인수',{angel:1});
-A('불사조','P',['방어'],'[자동 · 1회] 파산 직전 빚 탕감 + 100만, 대신 땅 절반을 잃음',{phoenix:1});
+A('불사조','P',['방어'],'[자동 · 1회] 파산 직전 빚 탕감 + 150만, 대신 땅 절반을 잃음',{phoenix:1});
 A('꼴찌의 반란','P',['경제'],'[자동] 꼴찌로 출발을 지나면 1등 현금 15%를 빼앗음',{rebel:1});
 A('승리 취소','P',['방어'],'[자동 · 1회] 상대의 독점 승리를 취소하고 그 땅 1개를 빼앗음',{veto:1});W(0.5);
 A('철벽 요새','P',['방어'],'[자동] 내 땅은 정전·체인지·폭격·지진·재건축에 면역',{fort:1});
-A('독재자','P',['경제'],'[자동] 내가 1등이면 상대가 액티브를 쓸 때마다 나에게 30만',{dictator:1});
+A('독재자','P',['경제'],'[자동] 내가 1등이면 상대가 액티브를 쓸 때마다 나에게 45만',{dictator:1});
 A('부동산 재벌','P',['건설'],'받는 통행료 +30%, 내 땅은 인수 불가',{tollIn:30,noTO:1});
 A('지역 패권','P',['건설'],'같은 지역 땅 2개 이상이면 그 지역 통행료 ×1.5',{regionX:1});
 A('레드 카펫','P',['건설'],'랜드마크 건설비 0, 랜드마크 통행료 ×1.5',{redCarpet:1});
 A('마이더스의 손','P',['경제'],'구매·건설 비용 20% 환급 (할인과 합쳐 최대 40%)',{midas:1});
-A('무한 동력','P',['경제'],'매 라운드 시작마다 +30만',{perRound:30});
+A('무한 동력','P',['경제'],'매 라운드 시작마다 +45만',{perRound:45});
 A('은행 털이','P',['경제'],'출발 통과 시 복지기금이 월급보다 많으면 통째로 가져감',{bankRob:1});
 A('올인','P',['도박'],'받는 통행료 ×2, 내는 통행료 ×1.5',{allin:1});
 A('순간이동 장인','P',['이동'],'[액티브 · 3회] 2~12칸 중 원하는 만큼 이동',{act:'tele2'});
@@ -1934,11 +1939,11 @@ const CAPS={tollIn:100,tollOut:50,buyDisc:50,buildDisc:50,lmDisc:50,toCost:50,to
 // 황금열쇠: w = 뽑힐 가중치 (합계 100 → 그대로 % 확률)
 const KEYS=[
  // ---- 좋은 카드 (합계 56%) ----
- {n:'복권 당첨',d:'은행에서 150만 획득',good:1,w:8,f:async p=>{gain(p,150)}},
- {n:'장학금',d:'은행에서 90만 획득',good:1,w:8,f:async p=>{gain(p,90)}},
- {n:'노벨상 수상',d:'은행에서 300만 획득',good:1,w:2,f:async p=>{gain(p,300)}},
+ {n:'복권 당첨',d:'은행에서 220만 획득',good:1,w:8,f:async p=>{gain(p,220)}},
+ {n:'장학금',d:'은행에서 140만 획득',good:1,w:8,f:async p=>{gain(p,140)}},
+ {n:'노벨상 수상',d:'은행에서 450만 획득',good:1,w:2,f:async p=>{gain(p,450)}},
  {n:'보너스 월급',d:'월급(300만)을 한 번 더 받음',good:1,w:4,f:async p=>{gain(p,SALARY)}},
- {n:'생일 축하',d:'다른 모든 플레이어에게 50만씩 받음',good:1,w:5,f:async p=>{for(const q of alive())if(q!==p)await pay(q,50,p)}},
+ {n:'생일 축하',d:'다른 모든 플레이어에게 80만씩 받음',good:1,w:5,f:async p=>{for(const q of alive())if(q!==p)await pay(q,80,p)}},
  {n:'고속버스 귀향',d:'출발 칸으로 이동 (월급 지급)',good:1,w:5,f:async p=>{await moveTo(p,0)}},
  {n:'앞으로 3칸',d:'3칸 앞으로 이동',good:1,w:4,f:async p=>{await moveSteps(p,3);await resolve(p)}},
  {n:'관광 여행',d:'가장 가까운 앞쪽 관광지로 이동',good:1,w:4,f:async p=>{let d=p.pos;do{d=(d+1)%N}while(!TOURS.includes(d));await moveTo(p,d);await resolve(p)}},
@@ -1948,11 +1953,11 @@ const KEYS=[
  {n:'등기 보안 강화',d:'인수 방어 1회 충전',good:1,w:3,f:async p=>{p.toProt++}},
  {n:'행운의 증강',d:'즉시 실버 증강 1개 추가 선택',good:1,w:3,f:async p=>{await doPick(p,true,'S')}},
  // ---- 나쁜 카드 (합계 44%) ----
- {n:'병원비',d:'90만 지불',good:0,w:7,f:async p=>{const v=await pay(p,90,null);G.pot+=v}},
- {n:'과속 벌금',d:'60만을 사회복지기금에 냄',good:0,w:6,f:async p=>{const v=await pay(p,60,null);G.pot+=v}},
- {n:'한턱 쏘기',d:'다른 모든 플레이어에게 50만씩 줌',good:0,w:4,f:async p=>{for(const q of alive())if(q!==p)await pay(p,50,q)}},
+ {n:'병원비',d:'140만 지불',good:0,w:7,f:async p=>{const v=await pay(p,140,null);G.pot+=v}},
+ {n:'과속 벌금',d:'90만을 사회복지기금에 냄',good:0,w:6,f:async p=>{const v=await pay(p,90,null);G.pot+=v}},
+ {n:'한턱 쏘기',d:'다른 모든 플레이어에게 80만씩 줌',good:0,w:4,f:async p=>{for(const q of alive())if(q!==p)await pay(p,80,q)}},
  {n:'세무 조사',d:'보유 현금의 10% 납부 (사회복지기금으로)',good:0,w:4,f:async p=>{const v=Math.round(p.cash*0.1);await pay(p,v,null);G.pot+=v}},
- {n:'건물 수리비',d:'내 건물 1단계마다 20만 지불 (랜드마크는 4단계)',good:0,w:5,f:async p=>{let lv=0;G.cells.forEach(c=>{if(c.owner===p.id)lv+=c.level});if(lv){const v=await pay(p,lv*20,null);G.pot+=v;log(`${pname(p)} 🔧 건물 ${lv}단계 수리비 ${won(lv*20)}`)}else log(`${pname(p)} 🔧 건물이 없어 수리비 없음`)}},
+ {n:'건물 수리비',d:'내 건물 1단계마다 30만 지불 (랜드마크는 4단계)',good:0,w:5,f:async p=>{let lv=0;G.cells.forEach(c=>{if(c.owner===p.id)lv+=c.level});if(lv){const v=await pay(p,lv*30,null);G.pot+=v;log(`${pname(p)} 🔧 건물 ${lv}단계 수리비 ${won(lv*30)}`)}else log(`${pname(p)} 🔧 건물이 없어 수리비 없음`)}},
  {n:'바가지 요금',d:'다음에 내는 통행료가 2배',good:0,w:4,f:async p=>{p.bagaji=1}},
  {n:'무인도 표류',d:'무인도로 이동',good:0,w:4,f:async p=>{await goIsland(p)}},
  {n:'뒤로 가기',d:'3칸 뒤로 이동',good:0,w:4,f:async p=>{p.pos=(p.pos-3+N)%N;render();await sleep(300);await resolve(p)}},
@@ -2784,8 +2789,8 @@ async function preRoll(p,text,first){
 }
 async function onActive(p){
   for(const q of alive()){if(q===p)continue;const m=mods(q);
-    if(m.camera){q.cash+=30;proc(q,'감시 카메라',`${p.name}의 액티브 포착 +${won(30)}`);FX.coins(cardEl(p),cardEl(q),30)}
-    if(m.dictator&&leaderOf()===q){const v=await pay(p,30,q);if(v)proc(q,'독재자',`${p.name}에게서 ${won(v)} 징수`)}
+    if(m.camera){q.cash+=45;proc(q,'감시 카메라',`${p.name}의 액티브 포착 +${won(45)}`);FX.coins(cardEl(p),cardEl(q),45)}
+    if(m.dictator&&leaderOf()===q){const v=await pay(p,45,q);if(v)proc(q,'독재자',`${p.name}에게서 ${won(v)} 징수`)}
   }
 }
 async function useActive(p,k){
@@ -2900,7 +2905,7 @@ async function useActive(p,k){
     log(`⚡ 🚨 ${pname(p)} 수배령! 대상 ${pname(tg)} · 선택 숫자 ${num}`);
     await FX.dice(d,d);
     if(d===num){await FX.banner('🚨 체포 성공!','warn');log(`🚨 주사위 ${d} — 적중! ${pname(tg)} 무인도로 연행`);await goIsland(tg);aiSay(tg,['억울합니다!!','이건 무효야','ㅠㅠ 감옥행'])}
-    else{log(`🚨 주사위 ${d} — 빗나감… ${pname(p)} 150만 지불`);toast(`수배 실패 (${d})`,'#ffb3b3');const v=await pay(p,150,null);G.pot+=v}
+    else{log(`🚨 주사위 ${d} — 빗나감… ${pname(p)} 220만 지불`);toast(`수배 실패 (${d})`,'#ffb3b3');const v=await pay(p,220,null);G.pot+=v}
     render();return null;
   }
   if(k==='blackhole'){
@@ -2964,7 +2969,7 @@ function monoThreats(){
   G._thr=out;G._thrStamp=RENDER_STAMP;return out;
 }
 let MONO_SEEN=new Set(),FEST_SEEN=-1,RENDER_STAMP=0;
-function localPop(html,cls){const st=document.getElementById('stage');if(!st)return;const n=st.querySelectorAll('.lpop').length;const d=document.createElement('div');d.className='lpop '+(cls||'');d.innerHTML=html;d.style.top=(170+n*54)+'px';st.appendChild(d);
+function localPop(html,cls){const st=document.getElementById('stage');if(!st)return;const n=st.querySelectorAll('.lpop').length;const d=document.createElement('div');d.className='lpop '+(cls||'');d.innerHTML=html;d.style.top=(310+n*46)+'px';st.appendChild(d);
   d.animate([{opacity:0,transform:'translate(-50%,-30px) scale(.8)'},{opacity:1,transform:'translate(-50%,0) scale(1)',offset:.12},{opacity:1,transform:'translate(-50%,0) scale(1)',offset:.85},{opacity:0,transform:'translate(-50%,-10px)'}],{duration:2600,fill:'forwards'}).finished.catch(()=>{}).then(()=>d.remove())}
 function festMult(i){const c=G.cells[i];if(c.owner<0)return 2;const m=mods(G.players[c.owner]);return 2+m.festX+(m.festFan?0.5:0)}
 function renderAlerts(){
@@ -3128,12 +3133,12 @@ function evalAhead(p,lo,hi){const out={};for(let k=lo;k<=hi;k++){const i=(p.pos+
 const DICE_P={2:1,3:2,4:3,5:4,6:5,7:6,8:5,9:4,10:3,11:2,12:1};
 function showHints(p){
   const ev=evalAhead(p,2,12),marks=[];
-  for(let k=2;k<=12;k++){const el=cellEl((p.pos+k)%N);if(!el)continue;const r=FX.rect(el);const d=document.createElement('div');d.className='dnum';d.style.setProperty('--pc',p.color);d.textContent=k;d.style.left=(r.x+r.w/2)+'px';d.style.top=(r.y+3)+'px';STAGE().appendChild(d);marks.push([el,'_',d])}
+  for(let k=2;k<=12;k++){const el=cellEl((p.pos+k)%N);if(!el)continue;const r=FX.rect(el);const d=document.createElement('div');d.className='dnum';d.style.setProperty('--pc',p.color);d.textContent=k;d.style.left=(r.x+8)+'px';d.style.top=(r.y+8)+'px';STAGE().appendChild(d);marks.push([el,'_',d])}
   const recs=Object.entries(ev).filter(([k,e])=>e.kind==='rec'&&e.score>=2).sort((a,b)=>b[1].score-a[1].score).slice(0,3).map(x=>+x[0]);
   for(const k in ev){const e=ev[k];const el=cellEl(e.i);if(!el)continue;
     let cls=e.kind==='bust'?'hbust':e.kind==='sell'?'hsell':recs.includes(+k)?'hrec':'';if(!cls)continue;
-    el.classList.add(cls);const tag=document.createElement('div');tag.className='htag '+cls;tag.innerHTML=`${e.why}`;
-    const r=FX.rect(el);tag.style.left=Math.min(1080,Math.max(110,r.x+r.w/2))+'px';tag.style.top=(r.y+r.h*0.5)+'px';STAGE().appendChild(tag);marks.push([el,cls,tag])}
+    el.classList.add(cls);const tag=document.createElement('div');tag.className='htag '+cls;tag.innerHTML=`${e.why.replace(/ \(-[^)]*\)/,'')}`;
+    const r=FX.rect(el);tag.style.left=Math.min(1080,Math.max(110,r.x+r.w/2))+'px';tag.style.top=(r.y-4)+'px';STAGE().appendChild(tag);marks.push([el,cls,tag])}
   return{ev,clear:()=>marks.forEach(([el,c,t])=>{el.classList.remove(c);t.remove()})};
 }
 function actHint(p,k){
@@ -3173,7 +3178,7 @@ async function auctionHook(seller,i){
 function grantAug(p,id){
   const a=AUGS[id];p.augs.push(id);
   if(a.m.startCash)gain(p,a.m.startCash);
-  if(a.m.lottery){const v=rnd(a.m.lottery===2?901:401);gain(p,v);log(`${pname(p)} 🎟️ 랜덤 획득 ${won(v)}`)}
+  if(a.m.lottery){const v=rnd(a.m.lottery===2?1351:601);gain(p,v);log(`${pname(p)} 🎟️ 랜덤 획득 ${won(v)}`)}
   for(const k of ['toProt','shield','dome','angel','mirror','charm','toTicket','phoenix','veto','rebuildUses'])if(a.m[k])p[k]=(p[k]||0)+a.m[k];
   if(a.m.act){p.acts=p.acts||{};const u=ACT[a.m.act].uses;if(p.acts[a.m.act])p.acts[a.m.act].uses+=u;else p.acts[a.m.act]={uses:u}}
 }
@@ -3268,7 +3273,7 @@ async function takeTurn(p){
       }
     }
     const sum=a+b;
-    if(oe!==null){if(sum%2===oe){gain(p,50);proc(p,'홀짝 선언',`${sum} ${oe?'홀':'짝'} 적중! +${won(50)}`)}else{const v=await pay(p,30,null);G.pot+=v;log(`${pname(p)} 홀짝 실패 (${sum}) -${won(v)}`)}}
+    if(oe!==null){if(sum%2===oe){gain(p,80);proc(p,'홀짝 선언',`${sum} ${oe?'홀':'짝'} 적중! +${won(80)}`)}else{const v=await pay(p,45,null);G.pot+=v;log(`${pname(p)} 홀짝 실패 (${sum}) -${won(v)}`)}}
     if(isD&&mods(p).dblCash){gain(p,mods(p).dblCash);proc(p,'주사위 장인',`더블! +${won(mods(p).dblCash)}`)}
     if(isD&&mods(p).dblMaster)p._ctrlNext=1;
     if(p.island>0){
@@ -3292,7 +3297,7 @@ async function zoomTo(p,dest){if(dest===p.pos)return;const t=document.getElement
 async function moveTo(p,dest){while(p.pos!==dest){p.pos=(p.pos+1)%N;if(p.pos===0)passStart(p);renderCells();await FX.hop(p,90)}render()}
 async function goIsland(p){
   p.pos=8;await FX.fly(p,false);const m=mods(p);
-  for(const q of alive())if(q!==p&&mods(q).jailer&&p.alive){const v=await pay(p,50,q);if(v)proc(q,'감옥장',`${p.name}에게서 면회비 ${won(v)}`)}
+  for(const q of alive())if(q!==p&&mods(q).jailer&&p.alive){const v=await pay(p,80,q);if(v)proc(q,'감옥장',`${p.name}에게서 면회비 ${won(v)}`)}
   if(!p.alive)return;
   if(m.jailbreak){p.express=true;proc(p,'탈옥 전문가','바로 탈출! 다음 턴 원하는 칸으로');return}
   if(m.islandOut){log(`${pname(p)} 🏝️ 조기퇴소 증강으로 바로 탈출!`);return}
@@ -3303,7 +3308,7 @@ function passStart(p){
   const m=mods(p);let s=SALARY+m.salary;
   if(m.lapGamble){if(Math.random()<0.5){s=Math.round(s*2.5);log(`${pname(p)} 🎰 한탕 성공! 월급 ×2.5`)}else{const ns=Math.round(s*0.3);p.stats.gambleLoss+=s-ns;s=ns;log(`${pname(p)} 🎰 한탕 실패… 월급 ×0.3`)}}
   let it=0;if(m.interest){it=Math.min(150,Math.round(p.cash*m.interest/100));s+=it}
-  let per=0;if(m.startPer){per=Math.min(50,G.cells.filter(c=>c.owner===p.id).length*5);s+=per}
+  let per=0;if(m.startPer){per=Math.min(80,G.cells.filter(c=>c.owner===p.id).length*8);s+=per}
   p.cash+=s;floatAt(0,'+'+s,'#7dff8a');FX.coins(cellEl(0),cardEl(p),s);{const c=FX.center(cellEl(0));FX.burst(c.x,c.y,16,['#FFD43B','#FAB005','#fff'],{sp:6,up:5})}
   p.laps++;if(m.liarFree)p.liarCharge=1;
   log(`${pname(p)} 🏁 월급 ${won(s)}`);
@@ -3321,10 +3326,10 @@ async function pay(p,amt,to){
   amt=Math.round(amt);if(amt<=0)return 0;
   if(p.cash<amt)await liquidate(p,amt);
   if(p.cash<amt&&p.phoenix>0){
-    p.phoenix--;const paid=p.cash;p.cash=100;if(to)to.cash+=paid;
+    p.phoenix--;const paid=p.cash;p.cash=150;if(to)to.cash+=paid;
     const own=G.cells.map((c,i)=>i).filter(i=>G.cells[i].owner===p.id).sort(()=>Math.random()-0.5);
     const lost=own.slice(0,Math.ceil(own.length/2));lost.forEach(freeLand);
-    await proc(p,'불사조',`빚 탕감 + ${won(100)}, 땅 ${lost.length}개 상실`,true);render();return paid;
+    await proc(p,'불사조',`빚 탕감 + ${won(150)}, 땅 ${lost.length}개 상실`,true);render();return paid;
   }
   if(p.cash<amt){
     if(p.shield>0){p.shield--;const paid=p.cash;p.cash=0;if(to)to.cash+=paid;toast(`${p.name} 파산 방지 발동!`,'#ffb3d9');log(`${pname(p)} 💖 파산 방지 발동 — 남은 빚 ${amt-paid} 탕감`);render();return paid}
@@ -3373,7 +3378,7 @@ async function resolve(p){
   if(G.over||!p.alive)return;
   const i=p.pos,cell=CELLS[i],c=G.cells[i];
   flashCell(i);
-  if(mods(p).catch){for(const q of alive())if(q!==p&&q.pos===i){q.pos=(q.pos-2+N)%N;p.cash+=30;await FX.fly(q,false);proc(p,'말 잡기',`${q.name} 2칸 뒤로! +${won(30)}`);aiSay(q,['잡혔다…','윷놀이냐'])}}
+  if(mods(p).catch){for(const q of alive())if(q!==p&&q.pos===i){q.pos=(q.pos-2+N)%N;p.cash+=45;await FX.fly(q,false);proc(p,'말 잡기',`${q.name} 2칸 뒤로! +${won(45)}`);aiSay(q,['잡혔다…','윷놀이냐'])}}
   if(i===0){const cap=Math.min(3,p.laps+1+(mods(p).lapPlus||0));
     const cand=G.cells.map((c,j)=>j).filter(j=>CELLS[j].t==='land'&&G.cells[j].owner===p.id&&G.cells[j].level<4&&(G.cells[j].level>=3||cap>G.cells[j].level));
     if(cand.length){let pick=-1;
@@ -3492,8 +3497,8 @@ async function payToll(p,i){
     log(`${pname(p)} → ${pname(owner)} 통행료 ${won(paid)} (${CELLS[i].n})`);
     if(paid>=300||paid>=(p.cash+paid)*0.3)FX.bigToll(i,paid);
     if(paid>=500){shakeBoard();FX.vignette();aiSay(p,['아 진짜…','다음엔 피한다','통행료 실화?','ㅠㅠ'])}
-    if(pm.insure&&paid>300){const v=Math.round(paid*pm.insure/100);p.cash+=v;proc(p,'보험 설계사',`보험금 ${won(v)} 환급`)}
-    if(pm.tank&&paid>0&&p.alive){const v=Math.min(100,Math.round(paid*pm.tank/100));p.cash+=v;proc(p,'맷집 장사',`통행료 환급 +${won(v)}`)}
+    if(pm.insure&&paid>450){const v=Math.round(paid*pm.insure/100);p.cash+=v;proc(p,'보험 설계사',`보험금 ${won(v)} 환급`)}
+    if(pm.tank&&paid>0&&p.alive){const v=Math.min(150,Math.round(paid*pm.tank/100));p.cash+=v;proc(p,'맷집 장사',`통행료 환급 +${won(v)}`)}
     render();
     await FX.coins(cardEl(p),cardEl(owner),paid);
     for(const q of alive())if(q!==p&&q!==owner){const sk=mods(q).rentSkim;if(sk){const v=Math.round(paid*sk/100);if(v>0){q.cash+=v;q.stats.tollIn+=v}}}
@@ -3552,14 +3557,15 @@ function rollTier(){
 }
 function wPick(pool){const tot=pool.reduce((a,x)=>a+(x.w||1),0);let r=Math.random()*tot;for(const x of pool){r-=x.w||1;if(r<0)return x}return pool[pool.length-1]}
 function wShuffle(pool,n){const a=[...pool],out=[];while(a.length&&out.length<n){const x=wPick(a);out.push(x);a.splice(a.indexOf(x),1)}return out}
+function augPossible(p,a){if(!a.g)return true;return ownsGroup(p,a.g)||CELLS.some((c,i)=>c.g===a.g&&G.cells[i].owner<0)}
 function drawAugs(p,tier,exclude){
-  let pool=AUGS.filter(a=>a.t===tier&&!p.augs.includes(a.id)&&!exclude.includes(a.id));
-  if(pool.length<3)pool=AUGS.filter(a=>a.t===tier&&!p.augs.includes(a.id));
+  let pool=AUGS.filter(a=>a.t===tier&&!p.augs.includes(a.id)&&!exclude.includes(a.id)&&augPossible(p,a));
+  if(pool.length<3)pool=AUGS.filter(a=>a.t===tier&&!p.augs.includes(a.id)&&augPossible(p,a));
   return wShuffle(pool,3).map(a=>a.id);
 }
 /** 카드 한 장만 교체: 같은 등급, 이미 가진 증강·현재 보이는 카드·이미 본 카드 제외 */
 function drawOneAug(p,tier,exclude){
-  const pool=AUGS.filter(a=>a.t===tier&&!p.augs.includes(a.id)&&!exclude.includes(a.id));
+  const pool=AUGS.filter(a=>a.t===tier&&!p.augs.includes(a.id)&&!exclude.includes(a.id)&&augPossible(p,a));
   if(!pool.length)return null;return wPick(pool).id;
 }
 async function doPick(p,bonus,forceTier){
