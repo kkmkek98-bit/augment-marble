@@ -1141,6 +1141,12 @@ body{background:#8FD3FF}
 .dnum{min-width:20px!important;height:20px!important;font-size:13px!important;line-height:15px!important;border-width:2px!important;padding:0 3px!important;box-shadow:0 1px 0 #2B2140!important}
 .htag{font-size:11px!important;padding:1px 6px!important;border-width:2px!important;box-shadow:0 2px 0 #2B2140!important;max-width:120px;overflow:hidden;text-overflow:ellipsis}
 .lpop{font-size:15px!important;padding:5px 14px!important}
+
+/* ===== v60 2대2 팀전 ===== */
+.tmtag{font-style:normal;display:inline-block;padding:0 7px;margin-right:4px;border-radius:8px;border:2px solid #2B2140;font-size:12px;font-weight:900;color:#fff;vertical-align:2px;text-shadow:none;-webkit-text-stroke:0}
+.tmtag.t0{background:#E03131}.tmtag.t1{background:#1971C2}
+#teamchip{font-size:15px}
+#side .pcard .top .tmtag{display:none}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
@@ -1154,13 +1160,14 @@ body{background:#8FD3FF}
     <div class="box">
       <div class="opt">AI 상대 수 <select id="optAI"><option value="1">1명</option><option value="2">2명</option><option value="3" selected>3명</option></select></div>
       <div class="opt">라운드 제한 <select id="optLim"><option value="15">15라운드 (짧게)</option><option value="20" selected>20라운드</option><option value="25">25라운드</option></select></div>
+      <div class="opt">게임 모드 <select id="optMode" onchange="if(this.value==='team')document.getElementById('optAI').value='3'"><option value="solo">개인전</option><option value="team">2대2 팀전</option></select></div>
       <div class="opt">AI 속도 <select id="optSpd"><option value="1.6">느리게</option><option value="1" selected>보통</option><option value="0.5">빠르게</option></select></div>
       <button class="btn gold" onclick="startSingle()">싱글 플레이</button>
       <button class="btn" onclick="showLobby()">멀티 플레이</button>
       <button class="btn gray" onclick="showHelp()">게임 방법</button>
       <button class="btn gray" onclick="showDex()">증강 · 시너지 도감</button>
     </div>
-    <div class="ver">v59</div>
+    <div class="ver">v60</div>
   </div>
 
   <div id="lobby" class="screen">
@@ -1178,6 +1185,7 @@ body{background:#8FD3FF}
         <div id="roomList"></div>
         <div id="hostCtl" style="display:none;flex-direction:column;gap:10px">
           <div class="opt">총 인원 (빈자리는 AI) <select id="optTotal"><option value="2">2명</option><option value="3">3명</option><option value="4" selected>4명</option></select></div>
+          <div class="opt">게임 모드 <select id="optModeM" onchange="if(this.value==='team')document.getElementById('optTotal').value='4'"><option value="solo">개인전</option><option value="team">2대2 팀전</option></select></div>
           <div class="opt">라운드 제한 <select id="optLimM"><option value="15">15라운드</option><option value="20" selected>20라운드</option><option value="25">25라운드</option></select></div>
           <button class="btn gold" onclick="startMulti()">게임 시작</button>
         </div>
@@ -1984,6 +1992,11 @@ let G=null, SPEED=1, FAST=false;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms*(FAST?0.25:SPEED)));
 const rnd=n=>Math.floor(Math.random()*n);
 const alive=()=>G.players.filter(p=>p.alive);
+const TEAM_NAME=['🔴 A팀','🔵 B팀'];
+const teamOf=p=>p.id%2;
+const ally=(a,b)=>!!(G&&G.team&&a&&b&&a!==b&&teamOf(a)===teamOf(b));
+const sameSide=(a,b)=>a===b||ally(a,b);
+function teamAsset(t){return G.players.filter(p=>teamOf(p)===t).reduce((s,p)=>s+asset(p),0)}
 const cur=()=>G.players[G.turn];
 
 function ownsGroup(p,g){return G.cells.some((c,i)=>CELLS[i].g===g&&c.owner===p.id)}
@@ -2087,6 +2100,7 @@ function render(){
   try{fitCellText()}catch(e){}
   try{renderRecent()}catch(e){}
   try{G.players.forEach(q=>{const el=cardEl(q);if(!el)return;const top=el.querySelector('.top');if(!top)return;let a=top.querySelector('.passet');if(!a){a=document.createElement('span');a.className='passet';const pm=top.querySelector('.pm');pm?top.insertBefore(a,pm):top.appendChild(a)}setIf(a,`<small>총자산</small>${won(asset(q))}`)})}catch(e){}
+  try{if(G.team){G.players.forEach(q=>{const el=cardEl(q);if(!el)return;const top=el.querySelector('.top');let t=top&&top.querySelector('.tmtag');if(top&&!t){t=document.createElement('i');t.className='tmtag t'+teamOf(q);t.textContent=TEAM_NAME[teamOf(q)].split(' ')[1];top.insertBefore(t,top.querySelector('.pn'))}});const pl=document.getElementById('potline');if(pl){let tc=document.getElementById('teamchip');if(!tc){tc=document.createElement('span');tc.id='teamchip';tc.className='chip'}if(tc.parentNode!==pl)pl.prepend(tc);setIf(tc,`<i class="tmtag t0">A팀</i> <b>${won(teamAsset(0))}</b> vs <b>${won(teamAsset(1))}</b> <i class="tmtag t1">B팀</i>`)}}}catch(e){}
   try{trackAssets();G.players.forEach(q=>{const el=cardEl(q);if(!el)return;const r=q.alive&&riskOf(q)>liquidOf(q);el.classList.toggle('risk',r);let b=el.querySelector('.riskTag');if(r&&!b){b=document.createElement('span');b.className='riskTag';b.textContent='⚠ 파산 위험';el.querySelector('.top').appendChild(b)}else if(!r&&b)b.remove()})}catch(e){}
   const cp=cur(),pct=Math.min(100,(G.round-1)/G.limit*100);
   const me=G.players.find(q=>isMe(q));
@@ -2497,13 +2511,14 @@ function hostGone(){
 // ---- 호스트: 게임 시작 ----
 async function startMulti(){
   if(NET.mode!=='host')return;
-  const total=Math.max(NET.lobby.length,+document.getElementById('optTotal').value);
+  const total=document.getElementById('optModeM').value==='team'?4:Math.max(NET.lobby.length,+document.getElementById('optTotal').value);
   SPEED=1;
   const pers=[...PERS].sort(()=>Math.random()-0.5);
   const players=NET.lobby.map((x,k)=>({id:k,name:x.name,human:true,remote:x.peer||null,color:COLORS[k]}));
   for(let k=players.length;k<total;k++){const pr=pers[k];players.push({id:k,name:`${pr.n} ${AI_NAMES[k]}`,human:false,remote:null,pers:pr,color:COLORS[k]})}
   players.forEach(p=>Object.assign(p,{cash:START_CASH,pos:0,alive:true,augs:[],toProt:0,shield:0,island:0,express:false,laps:0,picks:0,pending:1,liarCharge:1,acts:{},dome:0,angel:0,stats:{tollIn:0,tollOut:0,bigTO:0,toCnt:0,gambleLoss:0}}));
-  G={players,cells:CELLS.map(()=>({owner:-1,level:0,invested:0})),turn:0,round:1,limit:+document.getElementById('optLimM').value,pot:0,fest:-1,over:false,pickSet:null};
+  G={players,cells:CELLS.map(()=>({owner:-1,level:0,invested:0})),turn:0,round:1,limit:+document.getElementById('optLimM').value,pot:0,fest:-1,over:false,pickSet:null,team:document.getElementById('optModeM').value==='team'&&players.length===4};
+  if(G.team){const TC=['#C92A2A','#1864AB','#FF6B6B','#4DABF7'];G.players.forEach(p=>p.color=TC[p.id])}
   installHostProxies();
   NET.conns.forEach(c=>{const p=G.players.find(q=>q.remote===c.peer);if(p)c.send({t:'start',you:p.id})});
   document.getElementById('lobby').classList.remove('on');document.getElementById('game').classList.add('on');
@@ -2512,7 +2527,7 @@ async function startMulti(){
   log(`🌐 멀티 게임 시작! (사람 ${NET.lobby.length}명 + AI ${total-NET.lobby.length}명) 모두 첫 증강을 고릅니다.`);
   gameLoop();
 }
-function snap(){return{players:G.players.map(p=>{const o={};for(const k in p)if(k[0]!=='_')o[k]=p[k];return o}),cells:G.cells,turn:G.turn,round:G.round,limit:G.limit,pot:G.pot,fest:G.fest,over:G.over,blackhole:G.blackhole||null,blackout:G.blackout||{}}}
+function snap(){return{players:G.players.map(p=>{const o={};for(const k in p)if(k[0]!=='_')o[k]=p[k];return o}),cells:G.cells,turn:G.turn,round:G.round,limit:G.limit,team:!!G.team,pot:G.pot,fest:G.fest,over:G.over,blackhole:G.blackhole||null,blackout:G.blackout||{}}}
 function sendState(){if(NET.mode==='host'&&NET.conns.length&&G)bcast({t:'state',s:snap()})}
 function encArg(a){
   if(a instanceof Element)return{_el:a.id};
@@ -2589,7 +2604,7 @@ function applyState(s){
     return;
   }
   s.players.forEach((sp,k)=>{const p=G.players[k];for(const key in sp)p[key]=sp[key];p.human=(p.id===NET.myId)});
-  G.cells=s.cells;G.turn=s.turn;G.round=s.round;G.limit=s.limit;G.pot=s.pot;G.fest=s.fest;G.over=s.over;G.blackhole=s.blackhole;G.blackout=s.blackout;
+  G.cells=s.cells;G.turn=s.turn;G.round=s.round;G.limit=s.limit;G.team=!!s.team;G.pot=s.pot;G.fest=s.fest;G.over=s.over;G.blackhole=s.blackhole;G.blackout=s.blackout;
   render();
 }
 async function handleReq(d){
@@ -2701,7 +2716,7 @@ const ACT={
   newtown:{n:'🏙️ 신도시 개발',uses:1}, tele2:{n:'🌀 순간이동 장인',uses:3}
 };
 const myLands=(p,f)=>G.cells.map((c,i)=>i).filter(i=>G.cells[i].owner===p.id&&CELLS[i].t==='land'&&(!f||f(G.cells[i])));
-const oppLands=(p,f)=>G.cells.map((c,i)=>i).filter(i=>{const c=G.cells[i];return c.owner>=0&&c.owner!==p.id&&G.players[c.owner].alive&&CELLS[i].t==='land'&&!isFort(i)&&(!f||f(c))});
+const oppLands=(p,f)=>G.cells.map((c,i)=>i).filter(i=>{const c=G.cells[i];return c.owner>=0&&c.owner!==p.id&&!ally(p,G.players[c.owner])&&G.players[c.owner].alive&&CELLS[i].t==='land'&&!isFort(i)&&(!f||f(c))});
 function actAvail(p,k){
   const s=p.acts&&p.acts[k];if(!s||s.uses<=0)return false;
   if(p.cursed&&p.cursed>=G.round)return false;
@@ -2977,7 +2992,7 @@ function renderAlerts(){
   let w=document.getElementById('warnline');if(!w){w=document.createElement('div');w.id='warnline';const pl=document.getElementById('potline');pl?pl.after(w):ce.appendChild(w)}
   const th=monoThreats(),me=G.players.find(q=>isMe(q));
   const chips=th.map(t=>{const mine=me&&t.p===me;const cells=t.miss.map(i=>CELLS[i].n).join(', ');
-    return mine?`<span class="wchip chance">🏆 독점 찬스! <b>${cells}</b>만 가지면 <b>${t.kind}</b></span>`:`<span class="wchip danger" style="--pc:${t.p.color}">⚠️ 독점 위험! <b>${G.players.indexOf(t.p)+1}번 ${escH(t.p.name)}</b> — <b>${cells}</b> 1칸 남음 (${t.kind})</span>`});
+    const _m=mine||(me&&ally(me,t.p));return _m?`<span class="wchip chance">🏆 독점 찬스! <b>${cells}</b>만 가지면 <b>${t.kind}</b></span>`:`<span class="wchip danger" style="--pc:${t.p.color}">⚠️ 독점 위험! <b>${G.players.indexOf(t.p)+1}번 ${escH(t.p.name)}</b> — <b>${cells}</b> 1칸 남음 (${t.kind})</span>`});
   if(G.fest>=0){const i=G.fest,mul=festMult(i),c=G.cells[i];const base=c.owner>=0?(CELLS[i].t==='tour'?Math.round(baseToll(i)/mul):Math.round(CELLS[i].price*TOLL_K[c.level])):0;
     chips.push(`<span class="wchip fest">🎉 축제 <b>${CELLS[i].n}</b> — 통행료 ${won(base)} × <b>${mul}</b> = <b>${won(baseToll(i))}</b></span>`)}
   if(chips.length>3&&!WARN_OPEN){const nd=th.filter(t=>!(me&&t.p===me)).length,nc=th.length-nd;setIf(w,`<span class="wchip more" onclick="WARN_OPEN=true;render()">${nd?'⚠️ 위험 '+nd:''} ${nc?'🏆 찬스 '+nc:''} ${G.fest>=0?'🎉 축제 1':''} <u>펼치기</u></span>`)}else setIf(w,chips.join('')+(chips.length>3?'<span class="wchip more" onclick="WARN_OPEN=false;render()"><u>접기</u></span>':''));
@@ -3165,7 +3180,7 @@ const BIG_PROC=new Set(['반사 거울','불사조','승리 취소','천사 카�
 function procKey(p,key,sub,wait){const ns=augNames(p,key);if(ns.length)return proc(p,ns.join(' + '),sub,wait);return Promise.resolve()}
 function isFort(i){const o=G.cells[i].owner;return o>=0&&mods(G.players[o]).fort}
 function leaderOf(){return alive().reduce((a,b)=>asset(a)>=asset(b)?a:b)}
-async function pickOpp(p,title,filt){
+async function pickOpp(p,title,filt){const _f=filt;filt=q=>!ally(p,q)&&(!_f||_f(q));
   const list=alive().filter(q=>q!==p&&(!filt||filt(q)));if(!list.length)return null;
   if(p.human)return G.players[await ask(title,list.map(q=>({label:q.name,v:q.id})))];
   return list.sort((a,b)=>asset(b)-asset(a))[0];
@@ -3187,14 +3202,16 @@ async function startSingle(){
   const nAI=+document.getElementById('optAI').value;G={};
   SPEED=+document.getElementById('optSpd').value;
   const pers=[...PERS].sort(()=>Math.random()-0.5);
+  if(document.getElementById('optMode').value==='team')document.getElementById('optAI').value='3';
   const players=[{id:0,name:'나',human:true,color:COLORS[0]}];
   for(let k=0;k<nAI;k++){const pr=pers[k];players.push({id:k+1,name:`${pr.n} ${AI_NAMES[k]}`,human:false,pers:pr,color:COLORS[k+1]})}
   players.forEach(p=>Object.assign(p,{cash:START_CASH,pos:0,alive:true,augs:[],toProt:0,shield:0,island:0,express:false,laps:0,picks:0,pending:1,liarCharge:1,acts:{},dome:0,angel:0,stats:{tollIn:0,tollOut:0,bigTO:0,toCnt:0,gambleLoss:0}}));
-  G={players,cells:CELLS.map(()=>({owner:-1,level:0,invested:0})),turn:0,round:1,limit:+document.getElementById('optLim').value,pot:0,fest:-1,over:false,pickSet:null};
+  G={players,cells:CELLS.map(()=>({owner:-1,level:0,invested:0})),turn:0,round:1,limit:+document.getElementById('optLim').value,pot:0,fest:-1,over:false,pickSet:null,team:document.getElementById('optMode').value==='team'&&players.length===4};
+  if(G.team){const TC=['#C92A2A','#1864AB','#FF6B6B','#4DABF7'];G.players.forEach(p=>p.color=TC[p.id])}
   document.getElementById('menu').classList.remove('on');document.getElementById('game').classList.add('on');
   buildBoard();document.getElementById('log').innerHTML='';render();
   await FX.intro();
-  log('🎲 게임 시작! 모두 첫 증강을 고릅니다.');
+  log(G.team?'🤝 2대2 팀전 시작! A팀(1·3번) vs B팀(2·4번) — 팀원 땅은 통행료 없음, 독점하면 팀 승리':'🎲 게임 시작! 모두 첫 증강을 고릅니다.');
   gameLoop();
 }
 function toggleFast(){FAST=!FAST;document.getElementById('fastBtn').textContent='AI 빠르게: '+(FAST?'ON':'OFF')}
@@ -3208,7 +3225,7 @@ async function gameLoop(){
     if(G.over)break;
     let nt=G.turn,newRound=false;do{nt=(nt+1)%G.players.length;if(nt===0){G.round++;newRound=true}}while(!G.players[nt].alive);
     G.turn=nt;
-    if(G.round>G.limit){endGame('라운드 제한 도달 — 총자산 순위');break}
+    if(G.round>G.limit){if(G.team){const a=teamAsset(0),b=teamAsset(1);const w=a>=b?0:1;endGame(`라운드 제한 — ${TEAM_NAME[w]} 승리 (${won(Math.max(a,b))} : ${won(Math.min(a,b))})`,G.players.filter(p=>teamOf(p)===w).sort((x,y)=>asset(y)-asset(x))[0])}else endGame('라운드 제한 도달 — 총자산 순위');break}
     if(newRound){for(const q of alive())if(mods(q).perRound){q.cash+=mods(q).perRound;proc(q,'무한 동력',`라운드 보너스 +${won(mods(q).perRound)}`)}render()}
     if(newRound&&PICK_ROUNDS.includes(G.round)){render();await groupPick()}
   }
@@ -3371,7 +3388,8 @@ function bankrupt(p,to){
   shakeBoard();FX.vignette();toast(`${p.name} 파산!`,'#ff8a8a');log(`☠️ ${pname(p)} 파산!`);
   const el=cardEl(p);if(el){const c=FX.center(el);FX.burst(c.x,c.y,24,['#888','#555','#bbb'],{sp:6})}
   render();
-  if(alive().length===1)endGame(`${alive()[0].name} 외 전원 파산`);
+  if(G.team){const ts=new Set(alive().map(teamOf));if(ts.size===1){const t=[...ts][0];endGame(`${TEAM_NAME[t]} 승리 — 상대 팀 전원 파산`,alive()[0])}}
+  else if(alive().length===1)endGame(`${alive()[0].name} 외 전원 파산`);
 }
 
 async function resolve(p){
@@ -3457,6 +3475,7 @@ async function offerBuild(p,i,fresh){
 async function payToll(p,i){
   const c=G.cells[i],owner=G.players[c.owner];
   if(!owner.alive)return;
+  if(ally(p,owner)){log(`🤝 ${pname(p)} 팀원 ${pname(owner)}의 ${CELLS[i].n} — 통행료 없음`);FX.mini(p,'🤝 팀원 땅','S','통행료 면제');return}
   const om=mods(owner),pm=mods(p);
   const base0=baseToll(i);let t=base0*(1+om.tollIn/100);
   if(om.tollGamble){if(Math.random()<0.5){t*=1.8;log(`${pname(owner)} 🃏 블랙잭! 통행료 ×1.8`)}else{t*=0.6;log(`${pname(owner)} 🃏 블랙잭 실패 ×0.6`)}}
@@ -3679,30 +3698,31 @@ function checkWin(){
   if(G.over)return;
   for(const p of alive()){
     let set=null,why='';
-    const fullGs=Object.keys(GROUPS).filter(g=>CELLS.every((c,i)=>c.g!==g||G.cells[i].owner===p.id));
+    const own=i=>G.cells[i].owner===p.id;
+    const fullGs=Object.keys(GROUPS).filter(g=>CELLS.every((c,i)=>c.g!==g||own(i)));
     if(fullGs.length>=3){set=CELLS.map((c,i)=>i).filter(i=>fullGs.includes(CELLS[i].g));why='트리플 독점'}
-    if(!set)for(const s of SIDES)if(s.every(i=>G.cells[i].owner===p.id)){set=s.filter(i=>CELLS[i].t==='land'||CELLS[i].t==='tour');why='라인 독점';break}
-    if(!set&&TOURS.every(i=>G.cells[i].owner===p.id)){set=TOURS;why='관광지 독점'}
+    if(!set)for(const s of SIDES)if(s.every(i=>own(i))){set=s.filter(i=>CELLS[i].t==='land'||CELLS[i].t==='tour');why='라인 독점';break}
+    if(!set&&TOURS.every(i=>own(i))){set=TOURS;why='관광지 독점'}
     if(!set)continue;
-    const v=alive().find(q=>q!==p&&q.veto>0);
+    const v=alive().find(q=>!sameSide(p,q)&&q.veto>0);
     if(v){
-      v.veto--;const cand=set.filter(i=>G.cells[i].owner===p.id&&G.cells[i].level<4).sort((a,b)=>G.cells[b].invested-G.cells[a].invested);const i=cand[0]!=null?cand[0]:set.find(i=>G.cells[i].owner===p.id);
+      v.veto--;const cand=set.filter(i=>own(i)&&G.cells[i].level<4).sort((a,b)=>G.cells[b].invested-G.cells[a].invested);const i=cand[0]!=null?cand[0]:set.find(i=>G.cells[i].owner===p.id);
       G.cells[i].owner=v.id;if(G.blackhole&&G.blackhole.i===i)G.blackhole=null;
       log(`🚫 ${pname(v)} 승리 취소! ${pname(p)}의 ${why} 무효 + ${CELLS[i].n} 강탈`);FX.vetoWin(set,p.id,v.id,i,why);render();continue;
     }
     G._winSet=set;FX.monoWin(set,p.id,why);
-    return endGame(`${p.name} ${why}!`,p);
+    return endGame(G.team?`${TEAM_NAME[teamOf(p)]} ${why}!`:`${p.name} ${why}!`,p);
   }
 }
 function endGame(reason,winner){
   if(G.over)return;G.over=true;render();
-  const ranked=[...G.players].sort((a,b)=>(winner?(b===winner)-(a===winner):0)||(b.alive-a.alive)||asset(b)-asset(a));
+  const ranked=[...G.players].sort((a,b)=>(winner?(G.team?(sameSide(b,winner)-sameSide(a,winner)):0)||((b===winner)-(a===winner)):0)||(b.alive-a.alive)||asset(b)-asset(a));
   const top=(f)=>G.players.reduce((a,b)=>f(b)>f(a)?b:a);
   const tIn=top(p=>p.stats.tollIn),tOut=top(p=>p.stats.tollOut),to=top(p=>p.stats.bigTO),gl=top(p=>p.stats.gambleLoss),au=top(p=>p.augs.filter(id=>AUGS[id].t==='P').length);
   const n=ranked.length;
   const md=document.getElementById('endModal');
   md.innerHTML=`<div class="endpanel"><div class="ep-head">🏆 ${reason}</div>
-  <div class="rank">${ranked.map((p,k)=>`<div class="rrow" style="--pc:${p.color};animation-delay:${(n-1-k)*380}ms"><span class="rk">${['🥇','🥈','🥉'][k]||k+1}</span><span class="rbadge">${tokFace(p)}</span><b style="flex:1">${p.name}${k===0?' <span class="crown">👑</span> MVP':''}${p.alive?'':' (파산)'}</b><span>총자산 ${won(asset(p))}</span><span class="raugs">${p.augs.map(id=>`<i class="aug ${AUGS[id].t}">${AUGS[id].n}</i>`).join('')}</span></div>`).join('')}</div>
+  <div class="rank">${ranked.map((p,k)=>`<div class="rrow" style="--pc:${p.color};animation-delay:${(n-1-k)*380}ms"><span class="rk">${['🥇','🥈','🥉'][k]||k+1}</span><span class="rbadge">${tokFace(p)}</span><b style="flex:1">${G.team?`<i class="tmtag t${teamOf(p)}">${TEAM_NAME[teamOf(p)]}</i>`:''}${p.name}${k===0?' <span class="crown">👑</span> MVP':''}${p.alive?'':' (파산)'}</b><span>총자산 ${won(asset(p))}</span><span class="raugs">${p.augs.map(id=>`<i class="aug ${AUGS[id].t}">${AUGS[id].n}</i>`).join('')}</span></div>`).join('')}</div>
   <div class="hl" style="animation:rin .5s ${n*380}ms backwards">
    <div>💰 통행료 수입왕: <b>${tIn.name}</b> (${won(tIn.stats.tollIn)})</div>
    <div>😭 가장 운 나빴던 사람: <b>${tOut.name}</b> (통행료 ${won(tOut.stats.tollOut)} 지불)</div>
