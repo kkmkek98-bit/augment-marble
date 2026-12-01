@@ -1153,7 +1153,7 @@ body{background:#8FD3FF}
       <button class="btn gray" onclick="showHelp()">게임 방법</button>
       <button class="btn gray" onclick="showDex()">증강 · 시너지 도감</button>
     </div>
-    <div class="ver">v55</div>
+    <div class="ver">v56</div>
   </div>
 
   <div id="lobby" class="screen">
@@ -3369,6 +3369,12 @@ async function resolve(p){
   const i=p.pos,cell=CELLS[i],c=G.cells[i];
   flashCell(i);
   if(mods(p).catch){for(const q of alive())if(q!==p&&q.pos===i){q.pos=(q.pos-2+N)%N;p.cash+=30;await FX.fly(q,false);proc(p,'말 잡기',`${q.name} 2칸 뒤로! +${won(30)}`);aiSay(q,['잡혔다…','윷놀이냐'])}}
+  if(i===0){const cap=Math.min(3,p.laps+1+(mods(p).lapPlus||0));
+    const cand=G.cells.map((c,j)=>j).filter(j=>CELLS[j].t==='land'&&G.cells[j].owner===p.id&&G.cells[j].level<4&&(G.cells[j].level>=3||cap>G.cells[j].level));
+    if(cand.length){let pick=-1;
+      if(p.human){const go=await ask(`🏁 <b>출발 칸 보너스!</b><br>내 땅 하나를 골라 건물을 지을 수 있어요`,[{label:'🏗️ 땅 고르기',v:1,cls:'gold'},{label:'건너뛰기',v:0,cls:'gray'}]);if(go)pick=await pickCell(p,cand,'🏗️ 건물을 지을 내 땅을 클릭하세요')}
+      else{const best=cand.sort((x,y)=>(G.cells[y].level>=3?2:1)*CELLS[y].price-(G.cells[x].level>=3?2:1)*CELLS[x].price)[0];if(p.cash>CELLS[best].price*0.8+p.pers.res*0.5)pick=best}
+      if(pick>=0){log(`${pname(p)} 🏁 출발 칸 보너스 — ${CELLS[pick].n} 건설`);await offerBuild(p,pick,false)}}}
   if(i===0&&mods(p).exactStart){const v=SALARY+mods(p).salary;gain(p,v);proc(p,'정시 출근',`출발 칸 도착! 월급 한 번 더 +${won(v)}`)}
   if(cell.t==='land'||cell.t==='tour'){
     if(c.owner<0)await offerBuy(p,i);
