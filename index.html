@@ -1147,6 +1147,7 @@ body{background:#8FD3FF}
 .tmtag.t0{background:#E03131}.tmtag.t1{background:#1971C2}
 #teamchip{font-size:15px}
 #side .pcard .top .tmtag{display:none}
+.bm-team{font-size:16px;font-family:inherit;background:#fff;border:2px solid #2B2140;border-radius:10px;padding:0 8px;vertical-align:4px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
@@ -1167,7 +1168,7 @@ body{background:#8FD3FF}
       <button class="btn gray" onclick="showHelp()">게임 방법</button>
       <button class="btn gray" onclick="showDex()">증강 · 시너지 도감</button>
     </div>
-    <div class="ver">v60</div>
+    <div class="ver">v61</div>
   </div>
 
   <div id="lobby" class="screen">
@@ -3072,12 +3073,12 @@ function buildModalHTML(p,i,fresh,maxLv){
     if(lv===4&&cur<3)break;
     const owned=lv<=cur;const can=!owned&&lv<=maxLv;const cst=owned?0:lvCost(p,i,lv);
     if(!owned){cum+=cst;orig+=Math.round(cell.price*BUILD_K[lv])}tot[lv]=cum;org[lv]=orig;
-    cards.push({lv,name:LV_NAMES[lv],img:BuildingGraphic({type:BuildingGraphic.typeFromLevel(lv),cityName:cell.n,ownerColor:p.color,size:62,animate:false}),cost:cst,state:owned?'owned':can?'pick':'lock'});
+    cards.push({lv,name:LV_NAMES[lv],img:BuildingGraphic({type:BuildingGraphic.typeFromLevel(lv),cityName:cell.n,ownerColor:c.owner>=0?G.players[c.owner].color:p.color,size:62,animate:false}),cost:cst,state:owned?'owned':can?'pick':'lock'});
   }
   const def=Math.max(cur,...cards.filter(x=>x.state==='pick'&&tot[x.lv]<=p.cash).map(x=>x.lv),fresh?0:cur);
   const data=JSON.stringify({cur,fresh,cash:p.cash,tot,org,price:cell.price,tour:cell.t==='tour',tourCnt:TOURS.filter(j=>G.cells[j].owner===p.id).length+1,k:TOLL_K,max:Math.max(...cards.filter(x=>x.state==='pick').map(x=>x.lv),fresh?0:cur)});
   return `<div class="bmodal" style="--pc:${p.color}" data-bm='${data}' data-sel="${def}">
-    <div class="bm-head"><span>${cell.t==='tour'?'⭐ ':''}${cell.n}</span><button class="bm-x" onclick="bmPick('x')">✕</button></div>
+    <div class="bm-head"><span>${cell.t==='tour'?'⭐ ':''}${cell.n}${c.owner>=0&&c.owner!==p.id?` <small class="bm-team">🤝 팀원 ${escH(G.players[c.owner].name)}의 땅</small>`:''}</span><button class="bm-x" onclick="bmPick('x')">✕</button></div>
     <div class="bm-cards">${cards.map(x=>`<div class="bm-card ${x.state}" data-lv="${x.lv}" onclick="bmPick(${x.lv})"><div class="bm-ct">${x.name}</div><div class="bm-img">${x.img}</div><div class="bm-cp">${x.state==='owned'?'보유':x.state==='lock'?`${x.lv}바퀴부터`:won(x.cost)}</div><i class="bm-chk">✔</i></div>`).join('')}</div>
     <div class="bm-row">건설 비용 <b>➜</b> <span class="bm-sum"></span></div>
     <div class="bm-row disc" style="display:none">할인 <b>➜</b> <span class="bm-disc"></span></div>
@@ -3211,7 +3212,7 @@ async function startSingle(){
   document.getElementById('menu').classList.remove('on');document.getElementById('game').classList.add('on');
   buildBoard();document.getElementById('log').innerHTML='';render();
   await FX.intro();
-  log(G.team?'🤝 2대2 팀전 시작! A팀(1·3번) vs B팀(2·4번) — 팀원 땅은 통행료 없음, 독점하면 팀 승리':'🎲 게임 시작! 모두 첫 증강을 고릅니다.');
+  log(G.team?'🤝 2대2 팀전 시작! A팀(1·3번) vs B팀(2·4번) — 팀원 땅은 통행료 없음·건설 가능, 독점하면 팀 승리':'🎲 게임 시작! 모두 첫 증강을 고릅니다.');
   gameLoop();
 }
 function toggleFast(){FAST=!FAST;document.getElementById('fastBtn').textContent='AI 빠르게: '+(FAST?'ON':'OFF')}
@@ -3475,7 +3476,7 @@ async function offerBuild(p,i,fresh){
 async function payToll(p,i){
   const c=G.cells[i],owner=G.players[c.owner];
   if(!owner.alive)return;
-  if(ally(p,owner)){log(`🤝 ${pname(p)} 팀원 ${pname(owner)}의 ${CELLS[i].n} — 통행료 없음`);FX.mini(p,'🤝 팀원 땅','S','통행료 면제');return}
+  if(ally(p,owner)){log(`🤝 ${pname(p)} 팀원 ${pname(owner)}의 ${CELLS[i].n} — 통행료 없음`);FX.mini(p,'🤝 팀원 땅','S','통행료 면제');if(CELLS[i].t==='land'&&G.cells[i].level<4){log(`🤝 ${pname(p)} 팀원 땅 ${CELLS[i].n}에 건설 가능`);await offerBuild(p,i,false)}return}
   const om=mods(owner),pm=mods(p);
   const base0=baseToll(i);let t=base0*(1+om.tollIn/100);
   if(om.tollGamble){if(Math.random()<0.5){t*=1.8;log(`${pname(owner)} 🃏 블랙잭! 통행료 ×1.8`)}else{t*=0.6;log(`${pname(owner)} 🃏 블랙잭 실패 ×0.6`)}}
