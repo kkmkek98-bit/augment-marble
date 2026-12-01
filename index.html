@@ -1114,6 +1114,22 @@ body{background:#8FD3FF}
 #center{justify-content:flex-start!important;gap:18px!important;padding:24px 34px 70px!important}
 #center #dice{margin:4px 0!important}
 #center #prompt{min-height:200px!important;max-height:290px;overflow:auto}
+
+/* ===== v52 굴리기 전 추천/위험 칸 ===== */
+#board .cell.hrec{box-shadow:0 0 0 4px #FFE066,0 0 0 7px #2B2140,0 0 26px 8px rgba(255,212,59,.85)!important;z-index:6;animation:hrec 1.4s ease-in-out infinite alternate}
+@keyframes hrec{from{filter:brightness(1)}to{filter:brightness(1.12) saturate(1.1)}}
+#board .cell.hsell{box-shadow:0 0 0 4px #FF922B,0 0 0 7px #2B2140!important;z-index:6}
+#board .cell.hbust{z-index:7;animation:hbust .55s steps(2,end) infinite}
+@keyframes hbust{0%{box-shadow:0 0 0 5px #E03131,0 0 0 8px #2B2140,0 0 24px 8px #ff6b6b}100%{box-shadow:0 0 0 2px #2B2140}}
+.htag{position:absolute;transform:translate(-50%,-50%);z-index:62;pointer-events:none;white-space:nowrap;font-size:13px;font-weight:900;padding:2px 8px;border-radius:10px;border:2.5px solid #2B2140;box-shadow:0 3px 0 #2B2140;text-align:center;line-height:1.25}
+.htag small{display:block;font-size:11px;opacity:.85}
+.htag.hrec{background:#FFF3BF;color:#2B2140}
+.htag.hsell{background:#FF922B;color:#fff}
+.htag.hbust{background:#E03131;color:#fff}
+.gx{margin-left:6px;padding:1px 8px;border-radius:8px;border:2px solid #2B2140;font-size:15px}
+.gx.rec{background:#FFE066}.gx.sell{background:#FF922B;color:#fff}.gx.bust{background:#E03131;color:#fff}
+.actbar .btn.hint{box-shadow:0 0 0 3px #FFD43B,0 0 18px 4px rgba(255,212,59,.9),0 4px 0 #2B2140!important;animation:hrec .9s ease-in-out infinite alternate}
+.actbar .btn em{display:block;font-style:normal;font-size:11px;color:#B07D00;font-weight:900}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
@@ -1133,7 +1149,7 @@ body{background:#8FD3FF}
       <button class="btn gray" onclick="showHelp()">게임 방법</button>
       <button class="btn gray" onclick="showDex()">증강 · 시너지 도감</button>
     </div>
-    <div class="ver">v51</div>
+    <div class="ver">v52</div>
   </div>
 
   <div id="lobby" class="screen">
@@ -2623,19 +2639,20 @@ function rollPrompt(p,first,text,acts){
     const bb=document.getElementById('pbtns');bb.innerHTML='';
     let aimed=-1;const clearAim=()=>{if(aimed>=0){const c=cellEl(aimed);if(c)c.classList.remove('aim')}aimed=-1};
     const gch=document.querySelector('#ptext .gch');
-    if(acts&&acts.length){const ab=document.createElement('div');ab.className='actbar';acts.forEach(a=>{const b=document.createElement('button');b.className='btn';b.innerHTML='⚡ '+a.label;b.onclick=()=>{if(done||holding)return;done=true;clearAim();clearRisk();window.removeEventListener('pointerup',end);window.removeEventListener('keyup',ku);window.removeEventListener('keydown',kd);bb.innerHTML='';document.getElementById('ptext').innerHTML='';res({act:a.v})};ab.appendChild(b)});bb.appendChild(ab)}
+    const HINT=G&&!p.island?showHints(p):{ev:{},clear:()=>{}};
+    if(acts&&acts.length){const ab=document.createElement('div');ab.className='actbar';acts.forEach(a=>{const b=document.createElement('button');const hh=actHint(p,a.v);b.className='btn'+(hh?' hint':'');b.innerHTML='⚡ '+a.label+(hh?`<em>✨ ${hh}</em>`:'');b.onclick=()=>{if(done||holding)return;done=true;clearAim();clearRisk();HINT.clear();window.removeEventListener('pointerup',end);window.removeEventListener('keyup',ku);window.removeEventListener('keydown',kd);bb.innerHTML='';document.getElementById('ptext').innerHTML='';res({act:a.v})};ab.appendChild(b)});bb.appendChild(ab)}
     const aim=pw=>{const n=2+Math.round(pw*10),i=(p.pos+n)%N,cell=CELLS[i],c=G.cells[i];
       let st=cell.t==='land'||cell.t==='tour'?(c.owner<0?`빈 땅 ${won(buyCost(p,i))}`:c.owner===p.id?'내 땅':`${G.players[c.owner].name} 땅 · 통행료 ${won(baseToll(i))}`):'';
-      if(gch)gch.innerHTML=`🎯 컨트롤 <b>${ch}%</b> · 성공하면 <b>${n}</b>칸 → <b>${cell.n}</b>${st?' ('+st+')':''}`;
+      {const e=HINT.ev[n];const ex=e&&e.why&&e.kind!=='none'?` <span class="gx ${e.kind}">${e.why}</span>`:'';if(gch)gch.innerHTML=`🎯 컨트롤 <b>${ch}%</b> · 성공하면 <b>${n}</b>칸 → <b>${cell.n}</b>${st?' ('+st+')':''}${ex}`}
       if(aimed!==i){clearAim();const el=cellEl(i);if(el){el.style.setProperty('--aimc',p.color);el.classList.add('aim')}aimed=i}};
-    const riskEls=[];for(let k=2;k<=12;k++){const i=(p.pos+k)%N,c=G.cells[i];if(c.owner>=0&&c.owner!==p.id){const t=baseToll(i);const el=cellEl(i);if(el&&t>0){const r=FX.rect(el);const b=document.createElement('div');b.className='riskb'+(t>=p.cash*0.5?' big':'');b.textContent='-'+won(t);b.style.left=(r.x+r.w/2)+'px';b.style.top=(r.y+r.h*0.42)+'px';STAGE().appendChild(b);riskEls.push(b)}}}
+    const riskEls=[];for(let k=2;k<=1;k++){const i=(p.pos+k)%N,c=G.cells[i];if(c.owner>=0&&c.owner!==p.id){const t=baseToll(i);const el=cellEl(i);if(el&&t>0){const r=FX.rect(el);const b=document.createElement('div');b.className='riskb'+(t>=p.cash*0.5?' big':'');b.textContent='-'+won(t);b.style.left=(r.x+r.w/2)+'px';b.style.top=(r.y+r.h*0.42)+'px';STAGE().appendChild(b);riskEls.push(b)}}}
     const clearRisk=()=>{riskEls.forEach(b=>b.remove());riskEls.length=0};
     const btn=document.createElement('button');btn.className='btn gold rollbtn';btn.innerHTML='🎲 꾹 눌렀다 떼서 굴리기';bb.appendChild(btn);
     const fill=document.querySelector('#ptext .gfill'),mark=document.querySelector('#ptext .gmark');
     let power=0,raf=0,t0=0,holding=false,done=false;
     const loop=now=>{const ph=((now-t0)/1100)%2;power=ph<1?ph:2-ph;aim(power);fill.style.transform=`scaleX(${power.toFixed(3)})`;mark.style.transform=`translateX(${(power*100).toFixed(1)}%)`;raf=requestAnimationFrame(loop)};
     const start=e=>{if(done||holding)return;if(e)e.preventDefault();holding=true;btn.classList.add('hold');t0=performance.now();raf=requestAnimationFrame(loop)};
-    const end=()=>{if(!holding||done)return;done=true;cancelAnimationFrame(raf);clearAim();clearRisk();btn.classList.remove('hold');
+    const end=()=>{if(!holding||done)return;done=true;cancelAnimationFrame(raf);clearAim();clearRisk();HINT.clear();btn.classList.remove('hold');
       window.removeEventListener('pointerup',end);window.removeEventListener('keyup',ku);window.removeEventListener('keydown',kd);
       setTimeout(()=>{bb.innerHTML='';document.getElementById('ptext').innerHTML='';res(Math.max(0,Math.min(1,power)))},180)};
     const kd=e=>{if(e.target&&e.target.tagName==='INPUT')return;if(e.code==='Space'&&!e.repeat){start(e)}};
@@ -2941,7 +2958,7 @@ function monoThreats(){
   G._thr=out;G._thrStamp=RENDER_STAMP;return out;
 }
 let MONO_SEEN=new Set(),FEST_SEEN=-1,RENDER_STAMP=0;
-function localPop(html,cls){const st=document.getElementById('stage');if(!st)return;const n=st.querySelectorAll('.lpop').length;const d=document.createElement('div');d.className='lpop '+(cls||'');d.innerHTML=html;d.style.top=(118+n*54)+'px';st.appendChild(d);
+function localPop(html,cls){const st=document.getElementById('stage');if(!st)return;const n=st.querySelectorAll('.lpop').length;const d=document.createElement('div');d.className='lpop '+(cls||'');d.innerHTML=html;d.style.top=(170+n*54)+'px';st.appendChild(d);
   d.animate([{opacity:0,transform:'translate(-50%,-30px) scale(.8)'},{opacity:1,transform:'translate(-50%,0) scale(1)',offset:.12},{opacity:1,transform:'translate(-50%,0) scale(1)',offset:.85},{opacity:0,transform:'translate(-50%,-10px)'}],{duration:2600,fill:'forwards'}).finished.catch(()=>{}).then(()=>d.remove())}
 function festMult(i){const c=G.cells[i];if(c.owner<0)return 2;const m=mods(G.players[c.owner]);return 2+m.festX+(m.festFan?0.5:0)}
 function renderAlerts(){
@@ -3070,6 +3087,52 @@ function renderRecent(){
   if(!idle){rc.style.display='none';return}
   const lines=[...document.querySelectorAll('#log>div:not(.minor)')].slice(0,4).map(d=>`<div>${d.innerHTML}</div>`).join('');
   rc.style.display=lines?'':'none';setIf(rc,`<div class="rc-h">📰 방금 일어난 일</div>${lines}`);
+}
+
+// ================= 굴리기 전 칸 평가 (추천/위험) =================
+function evalCell(p,i){
+  const cell=CELLS[i],c=G.cells[i],m=mods(p);const th=monoThreats().filter(t=>t.miss.includes(i));
+  if((cell.t==='land'||cell.t==='tour')&&c.owner>=0&&c.owner!==p.id){
+    let t=baseToll(i)*(1+mods(G.players[c.owner]).tollIn/100)*(1-m.tollOut/100);if(m.allin)t*=1.5;t=Math.round(t);
+    if(p.dome>0||p.mirror>0)return{kind:'safe',score:0,why:'🛡 방어 증강'};
+    if(t>liquidOf(p))return{kind:'bust',score:-100,why:`☠️ 파산 위험 (-${won(t)})`,toll:t};
+    if(t>p.cash)return{kind:'sell',score:-50,why:`⚠️ 땅 매각 필요 (-${won(t)})`,toll:t};
+    const blk=th.find(t2=>t2.p!==p);if(blk&&cell.t==='land'&&c.level<4&&!mods(G.players[c.owner]).noTO&&takeoverCost(p,i)+t<=p.cash)return{kind:'rec',score:8,why:'🛡 인수해서 독점 저지'};
+    return{kind:'none',score:-t/100};
+  }
+  if((cell.t==='land'||cell.t==='tour')&&c.owner<0){
+    if(p.cash<buyCost(p,i))return{kind:'none',score:0};
+    if(th.some(t=>t.p===p))return{kind:'rec',score:10,why:'🏆 사면 독점 완성!'};
+    if(th.some(t=>t.p!==p))return{kind:'rec',score:8,why:'🛡 상대 독점 저지'};
+    if(cell.g&&CELLS.some((x,j)=>x.g===cell.g&&G.cells[j].owner===p.id))return{kind:'rec',score:4,why:'🧩 내 지역 땅'};
+    return{kind:'rec',score:2+cell.price/400,why:'🏷️ 빈 땅'};
+  }
+  if(cell.t==='land'&&c.owner===p.id&&c.level<4){
+    const cap=Math.min(3,p.laps+1+(m.lapPlus||0));if(c.level>=3)return{kind:'rec',score:6,why:'🗼 랜드마크 건설'};
+    if(cap>c.level)return{kind:'rec',score:3,why:'🏗️ 증축 가능'};return{kind:'none',score:0};
+  }
+  if(cell.t==='fest'&&G.pot>=150)return{kind:'rec',score:2+G.pot/150,why:`🤝 기금 ${won(G.pot)}`};
+  return{kind:'none',score:0};
+}
+function evalAhead(p,lo,hi){const out={};for(let k=lo;k<=hi;k++){const i=(p.pos+k)%N;out[k]={i,...evalCell(p,i)}}return out}
+const DICE_P={2:1,3:2,4:3,5:4,6:5,7:6,8:5,9:4,10:3,11:2,12:1};
+function showHints(p){
+  const ev=evalAhead(p,2,12),marks=[];
+  const recs=Object.entries(ev).filter(([k,e])=>e.kind==='rec'&&e.score>=2).sort((a,b)=>b[1].score-a[1].score).slice(0,3).map(x=>+x[0]);
+  for(const k in ev){const e=ev[k];const el=cellEl(e.i);if(!el)continue;
+    let cls=e.kind==='bust'?'hbust':e.kind==='sell'?'hsell':recs.includes(+k)?'hrec':'';if(!cls)continue;
+    el.classList.add(cls);const tag=document.createElement('div');tag.className='htag '+cls;tag.innerHTML=`${e.why}<small>${k}칸 · ${Math.round(DICE_P[k]/36*100)}%</small>`;
+    const r=FX.rect(el);tag.style.left=Math.min(1080,Math.max(110,r.x+r.w/2))+'px';tag.style.top=(r.y+r.h*0.5)+'px';STAGE().appendChild(tag);marks.push([el,cls,tag])}
+  return{ev,clear:()=>marks.forEach(([el,c,t])=>{el.classList.remove(c);t.remove()})};
+}
+function actHint(p,k){
+  const rng={half:[1,6],tele:[1,6],tele2:[2,12],fate:[2,12],dblch:[2,12],triple:[2,12]}[k];
+  if(k==='back'){for(let s=2;s<=12;s++){const i=((p.pos-s)%N+N)%N;if(evalCell(p,i).kind==='rec')return'추천 칸으로 갈 수 있어요'}return''}
+  if(!rng)return'';const ev=evalAhead(p,rng[0],rng[1]);const hasRec=Object.values(ev).some(e=>e.kind==='rec'&&e.score>=3);
+  const danger=Object.values(evalAhead(p,2,12)).some(e=>e.kind==='bust'||e.kind==='sell');
+  if((k==='fate'||k==='tele2'||k==='tele')&&hasRec)return'원하는 추천 칸으로!';
+  if(k==='half'&&danger&&Object.values(ev).some(e=>e.kind!=='bust'&&e.kind!=='sell'))return'위험 칸 피하기';
+  if(hasRec)return'추천 칸 노려보기';return'';
 }
 // ================= 증강 발동 연출 =================
 function augBy(f){return AUGS.find(f)}
