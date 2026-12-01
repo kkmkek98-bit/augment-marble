@@ -1048,6 +1048,21 @@ body{background:#8FD3FF}
 /* 도감·규칙 창도 밝은 테마 */
 #infoModal>div:not(.sumbox){background:linear-gradient(#FFFDF4,#FFF3BF)!important;color:#2B2140!important;border:5px solid #2B2140!important;border-radius:24px!important;box-shadow:0 10px 0 #2B2140!important}
 #infoModal>div:not(.sumbox) *{color:inherit}
+.endpanel .chartbox{width:100%;background:#fff;border:3px solid #2B2140;border-radius:16px;box-shadow:0 4px 0 #2B2140;padding:8px 10px 2px}
+.endpanel .ch-title{font-family:var(--disp);font-size:20px;text-align:left;margin:0 4px 2px}
+/* 결과창 압축: 그래프가 한 화면에 */
+.endpanel{gap:8px!important;max-height:980px}
+.ep-head{padding:6px 0!important;font-size:34px!important}
+.endpanel .rank{gap:5px!important}
+.endpanel .rrow{padding:3px 14px!important;flex-wrap:nowrap!important}
+.endpanel .rrow b{font-size:22px!important}
+.endpanel .rrow>span:nth-of-type(3){font-size:20px!important;white-space:nowrap}
+.endpanel .rrow .rk{font-size:26px!important;width:38px!important}
+.endpanel .rbadge{width:32px!important;height:36px!important}
+.endpanel .raugs{flex-basis:auto!important;flex:0 1 260px;justify-content:flex-end;overflow:hidden;max-height:22px}
+.endpanel .hl{grid-template-columns:1fr 1fr 1fr!important;gap:6px!important}
+.endpanel .hl div{font-size:14px!important;padding:5px 10px!important}
+.endpanel .btn{padding:6px 24px!important}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
@@ -1067,7 +1082,7 @@ body{background:#8FD3FF}
       <button class="btn gray" onclick="showHelp()">게임 방법</button>
       <button class="btn gray" onclick="showDex()">증강 · 시너지 도감</button>
     </div>
-    <div class="ver">v45</div>
+    <div class="ver">v46</div>
   </div>
 
   <div id="lobby" class="screen">
@@ -2930,10 +2945,15 @@ document.addEventListener('click',e=>{if(!G)return;const card=e.target.closest&&
 let ASSET_HIST=[],HIST_ROUND=-1,WARN_OPEN=false;
 function trackAssets(){if(!G||!G.players)return;if(G.round!==HIST_ROUND){if(G.round<HIST_ROUND||HIST_ROUND<0)ASSET_HIST=[];HIST_ROUND=G.round;ASSET_HIST.push(G.players.map(asset))}}
 function assetChart(){
-  const H=ASSET_HIST.length?ASSET_HIST.concat([G.players.map(asset)]):[G.players.map(asset)];const W=560,Ht=180,mx=Math.max(1,...H.flat());
-  const X=k=>20+k*(W-40)/Math.max(1,H.length-1),Y=v=>Ht-20-v/mx*(Ht-40);
-  const lines=G.players.map((p,j)=>`<polyline points="${H.map((r,k)=>X(k)+','+Y(r[j])).join(' ')}" fill="none" stroke="${p.color}" stroke-width="4" stroke-linejoin="round"/><circle cx="${X(H.length-1)}" cy="${Y(H[H.length-1][j])}" r="5" fill="${p.color}" stroke="#2B2140" stroke-width="2"/>`).join('');
-  return `<svg viewBox="0 0 ${W} ${Ht}" style="width:100%;max-width:560px;background:#fff;border:3px solid #2B2140;border-radius:14px"><text x="20" y="16" font-size="12" fill="#2B2140" font-weight="800">총자산 변화 (라운드별)</text>${lines}</svg>`;
+  const H=ASSET_HIST.length?ASSET_HIST.concat([G.players.map(asset)]):[G.players.map(asset),G.players.map(asset)];
+  const W=900,Ht=250,L=70,R=150,T=24,B=36,mx=Math.max(100,...H.flat())*1.08;
+  const X=k=>L+k*(W-L-R)/Math.max(1,H.length-1),Y=v=>T+(1-Math.max(0,v)/mx)*(Ht-T-B);
+  let g='';for(let k=0;k<=4;k++){const v=mx*k/4,y=Y(v);g+=`<line x1="${L}" y1="${y}" x2="${W-R}" y2="${y}" stroke="#E9ECEF" stroke-width="2"/><text x="${L-8}" y="${y+5}" font-size="13" text-anchor="end" fill="#495057" font-weight="700">${won(Math.round(v/10)*10)}</text>`}
+  const step=Math.max(1,Math.ceil(H.length/10));for(let k=0;k<H.length;k+=step)g+=`<text x="${X(k)}" y="${Ht-12}" font-size="13" text-anchor="middle" fill="#495057" font-weight="700">${k+1}R</text>`;
+  const ends=G.players.map((p,j)=>({p,j,y:Y(H[H.length-1][j])})).sort((a,b)=>a.y-b.y);for(let k=1;k<ends.length;k++)if(ends[k].y-ends[k-1].y<22)ends[k].y=ends[k-1].y+22;
+  const lines=G.players.map((p,j)=>`<polyline points="${H.map((r,k)=>X(k)+','+Y(r[j])).join(' ')}" fill="none" stroke="#2B2140" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" opacity=".25"/><polyline points="${H.map((r,k)=>X(k)+','+Y(r[j])).join(' ')}" fill="none" stroke="${p.color}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>${H.map((r,k)=>`<circle cx="${X(k)}" cy="${Y(r[j])}" r="3.5" fill="${p.color}" stroke="#fff" stroke-width="1.5"/>`).join('')}`).join('');
+  const labels=ends.map(e=>`<line x1="${X(H.length-1)+6}" y1="${Y(H[H.length-1][e.j])}" x2="${W-R+14}" y2="${e.y}" stroke="${e.p.color}" stroke-width="2"/><rect x="${W-R+16}" y="${e.y-11}" width="${R-20}" height="22" rx="11" fill="${e.p.color}" stroke="#2B2140" stroke-width="2"/><text x="${W-R+26}" y="${e.y+5}" font-size="13" fill="#fff" font-weight="900">${e.j+1}번 ${won(H[H.length-1][e.j])}</text>`).join('');
+  return `<div class="chartbox"><div class="ch-title">📈 라운드별 총자산 변화</div><svg viewBox="0 0 ${W} ${Ht}" style="width:100%">${g}${lines}${labels}</svg></div>`;
 }
 /** 칸 글씨가 두 줄로 꺾이지 않게: 넘치면 글자 크기를 줄여 한 줄에 맞춤 */
 function fitCellText(){
@@ -3526,7 +3546,7 @@ function endGame(reason,winner){
    <div>⏱️ 진행: ${Math.min(G.round,G.limit)}라운드</div>
    <div>🏗️ 랜드마크 왕: <b>${top(p=>G.cells.filter(c=>c.owner===p.id&&c.level===4).length).name}</b></div>
   </div>
-  <div style="margin:10px 0">${assetChart()}</div>
+  ${assetChart()}
   <div style="display:flex;gap:12px"><button class="btn gold" onclick="location.reload()">메인으로</button><button class="btn gray" onclick="document.getElementById('endModal').classList.remove('on')">보드 보기</button></div></div>`;
   setTimeout(()=>{md.classList.add('on');setTimeout(()=>FX.confetti(),(n-1)*380+300)},G._winSet?2600:0);
 }
