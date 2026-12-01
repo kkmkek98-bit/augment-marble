@@ -1063,6 +1063,22 @@ body{background:#8FD3FF}
 .endpanel .hl{grid-template-columns:1fr 1fr 1fr!important;gap:6px!important}
 .endpanel .hl div{font-size:14px!important;padding:5px 10px!important}
 .endpanel .btn{padding:6px 24px!important}
+
+/* ===== v47 겹침 정리 ===== */
+/* 2 알림·토스트는 보드 가운데 판 위쪽으로 */
+#toast{left:596px!important;top:150px!important;font-size:22px!important;border:3px solid #2B2140;box-shadow:0 4px 0 #2B2140;z-index:96}
+.lpop{left:596px!important}
+/* 3 축제·상태 배지는 칸 오른쪽 위(번호 배지 왼쪽) */
+#board .cell .cbadges{top:13px!important;bottom:auto!important;right:24px!important;left:auto!important;transform:scale(.8);transform-origin:100% 0}
+/* 4 돈 변화는 카드 왼쪽 바깥에 */
+.mflt{right:calc(100% + 6px)!important;left:auto!important;top:18px!important;font-size:24px!important;white-space:nowrap}
+/* 1 말 그림자 위치 보정 */
+#tokLayer .tok{z-index:4}
+/* 5 최근 일 요약 */
+#recent{width:100%;margin-top:6px;text-align:left;font-size:15px;line-height:1.5;color:#2B2140}
+#recent .rc-h{font-weight:900;font-size:14px;color:#495057;margin-bottom:2px}
+#recent>div:not(.rc-h){padding:2px 8px;border-bottom:1px dashed #dee2e6}
+#prompt:has(#recent:not([style*="none"])){justify-content:flex-start!important;padding-top:14px!important}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
@@ -1082,7 +1098,7 @@ body{background:#8FD3FF}
       <button class="btn gray" onclick="showHelp()">게임 방법</button>
       <button class="btn gray" onclick="showDex()">증강 · 시너지 도감</button>
     </div>
-    <div class="ver">v46</div>
+    <div class="ver">v47</div>
   </div>
 
   <div id="lobby" class="screen">
@@ -2007,7 +2023,8 @@ function render(){
   try{renderAlerts()}catch(e){}
   try{const sd=document.getElementById('side');let tb=document.getElementById('turnbar');if(sd&&!tb){tb=document.createElement('div');tb.id='turnbar';sd.prepend(tb)}const cp=cur();if(tb)setIf(tb,G.over?'🏁 게임 종료':`<span class="tbf">${tokFace(cp)}</span><b>${G.players.indexOf(cp)+1}번 ${escH(cp.name)}</b>${isMe(cp)?'<em>내 차례!</em>':'의 차례'}`),tb&&tb.style.setProperty('--pc',cp.color)}catch(e){}
   try{fitCellText()}catch(e){}
-  try{trackAssets();G.players.forEach(q=>{const el=cardEl(q);if(!el)return;const r=q.alive&&riskOf(q)>q.cash;el.classList.toggle('risk',r);let b=el.querySelector('.riskTag');if(r&&!b){b=document.createElement('span');b.className='riskTag';b.textContent='⚠ 파산 위험';el.querySelector('.top').appendChild(b)}else if(!r&&b)b.remove()})}catch(e){}
+  try{renderRecent()}catch(e){}
+  try{trackAssets();G.players.forEach(q=>{const el=cardEl(q);if(!el)return;const r=q.alive&&riskOf(q)>liquidOf(q);el.classList.toggle('risk',r);let b=el.querySelector('.riskTag');if(r&&!b){b=document.createElement('span');b.className='riskTag';b.textContent='⚠ 파산 위험';el.querySelector('.top').appendChild(b)}else if(!r&&b)b.remove()})}catch(e){}
   const cp=cur(),pct=Math.min(100,(G.round-1)/G.limit*100);
   const me=G.players.find(q=>isMe(q));
   const ranked=G.players.filter(q=>q.alive).sort((a,b)=>asset(b)-asset(a));
@@ -2280,7 +2297,7 @@ const FX={
 function tokPos(p){const el=cellEl(p.pos),r=FX.rect(el),ce=document.getElementById('center');const same=G.players.filter(q=>q.alive&&q.pos===p.pos);const k=Math.max(0,same.indexOf(p)),n=same.length;
   const i=p.pos;let ix=0,iy=0;if(i===0){ix=-1;iy=-1}else if(i===8){ix=1;iy=-1}else if(i===16){ix=1;iy=1}else if(i===24){ix=-1;iy=1}else if(i<8)iy=-1;else if(i<16)ix=1;else if(i<24)iy=1;else ix=-1;
   const TW=38,TH=42;if([0,8,16,24].includes(i)){const gx=n===1?0:(k%2?1:-1)*22,gy=n<=2?0:(k<2?-14:14);return[Math.round(r.x+r.w/2-TW/2+gx+ix*14),Math.round(r.y+r.h/2-TH/2+gy+10)]}
-  const cx=r.x+r.w/2+ix*(r.w/2),cy=r.y+r.h/2+iy*(r.h/2);
+  const cx=r.x+r.w/2+ix*(r.w/2+12),cy=r.y+r.h/2+iy*(r.h/2+16);
   const spread=(k-(n-1)/2)*24;const ox=iy!==0&&ix===0?spread:(ix!==0&&iy===0?0:spread*0.7),oy=ix!==0&&iy===0?spread:(iy!==0&&ix===0?0:-spread*0.7);
   return[Math.round(cx-TW/2+ox),Math.round(cy-TH*0.62+oy)]}
 function positionTokens(){G.players.forEach(p=>{const t=document.getElementById('tok'+p.id);if(!t)return;
@@ -2927,6 +2944,7 @@ function tollBreakdown(p,i){
   if(p.bagaji)parts.push('🪣바가지 ×2');
   return parts.join(' · ');
 }
+function liquidOf(p){const rate=0.5+mods(p).sellRate/100;return p.cash+G.cells.reduce((a,c)=>a+(c.owner===p.id?Math.round(c.invested*rate):0),0)}
 function riskOf(p){let mx=0;for(let k=2;k<=12;k++){const i=(p.pos+k)%N,c=G.cells[i];if(c.owner>=0&&c.owner!==p.id)mx=Math.max(mx,baseToll(i))}return mx}
 const MOD_LABEL={salary:['월급','+',''],interest:['이자','','%'],tollIn:['받는 통행료','+','%'],tollOut:['내는 통행료','−','%'],buyDisc:['땅 구매','−','%'],buildDisc:['건설비','−','%'],lmDisc:['랜드마크 건설비','−','%'],toCost:['인수 비용','−','%'],toBonus:['인수 환급','','%'],dbl:['더블 확률','+','%'],ctrl:['주사위 컨트롤','+','%p'],tourIn:['관광 수입','+','%'],festX:['축제 배율','+',''],rentSkim:['남 통행료 떼기','','%'],sellRate:['매각가','+','%'],insure:['보험 환급','','%'],tank:['통행료 환급','','%'],tourBuy:['관광지 구매','−','%'],perRound:['라운드마다','+',''],dblCash:['더블 보너스','+',''],islandPay:['무인도 휴가비','+',''],lapPlus:['바퀴 건설 제한','+','단계']};
 function augSummary(p){
@@ -3008,6 +3026,15 @@ function bmRender(md){
 }
 const _bmObs=new MutationObserver(()=>{const md=document.querySelector('#ptext .bmodal');if(md&&!md._init){md._init=1;bmRender(md)}});
 window.addEventListener('load',()=>{const t=document.getElementById('stage');if(t)_bmObs.observe(t,{childList:true,subtree:true})});
+/** 내가 고를 게 없을 때(AI·상대 차례) 가운데 창에 최근 일 요약 */
+function renderRecent(){
+  const pr=document.getElementById('prompt');if(!pr)return;let rc=document.getElementById('recent');
+  if(!rc){rc=document.createElement('div');rc.id='recent';pr.appendChild(rc)}
+  const idle=!document.querySelector('#pbtns .btn')&&!document.querySelector('#ptext .gauge,#ptext .bmodal');
+  if(!idle){rc.style.display='none';return}
+  const lines=[...document.querySelectorAll('#log>div:not(.minor)')].slice(0,4).map(d=>`<div>${d.innerHTML}</div>`).join('');
+  rc.style.display=lines?'':'none';setIf(rc,`<div class="rc-h">📰 방금 일어난 일</div>${lines}`);
+}
 // ================= 증강 발동 연출 =================
 function augBy(f){return AUGS.find(f)}
 function augNames(p,key){return p.augs.map(id=>AUGS[id]).filter(a=>a.m[key]&&!(a.cond&&!a.cond(p))).map(a=>a.n)}
@@ -3139,7 +3166,7 @@ async function takeTurn(p){
       if(isD){p.island=0;log(`${pname(p)} 더블! 무인도 탈출`);await FX.banner('탈출!');await moveSteps(p,sum);await resolve(p);return}
       p.island--;log(`${pname(p)} 🏝️ 탈출 실패 (${a}+${b})`);if(mods(p).islandPay){gain(p,mods(p).islandPay);proc(p,'무인도 휴양',`휴가비 +${won(mods(p).islandPay)}`)}FX.wave(8);render();await sleep(300);return;
     }
-    if(isD){dbl++;if(dbl===3){FX.vignette();await FX.banner('3연속 더블!','warn');log(`${pname(p)} 3연속 더블 → 무인도`);await goIsland(p);return}await FX.banner(dbl===2?'DOUBLE ×2!':'DOUBLE!')}
+    if(isD){dbl++;if(dbl===3){FX.vignette();await FX.banner('3연속 더블!','warn');log(`${pname(p)} 3연속 더블 → 무인도`);await goIsland(p);return}FX.mini(p,dbl===2?'더블 ×2!':'더블!','S','한 번 더')}
     log(`${pname(p)} 🎲 ${b?a+'+'+b+'=':''}${sum}${mode.mode==='back'?' (역주행)':''}${isD?' <b>더블!</b>':''}`);
     if(mode.mode==='back')await moveBack(p,sum);else await moveSteps(p,sum);
     await resolve(p);
