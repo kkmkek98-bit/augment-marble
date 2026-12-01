@@ -1168,7 +1168,7 @@ body{background:#8FD3FF}
       <button class="btn gray" onclick="showHelp()">게임 방법</button>
       <button class="btn gray" onclick="showDex()">증강 · 시너지 도감</button>
     </div>
-    <div class="ver">v61</div>
+    <div class="ver">v62</div>
   </div>
 
   <div id="lobby" class="screen">
@@ -1912,7 +1912,7 @@ A('트리플 다이스','P',['이동'],'[액티브 · 2회] 주사위 3개 중 2
 A('운명 조작','P',['이동'],'[액티브 · 1회] 원하는 눈(2~12)으로 이동',{act:'fate'});
 A('주사위의 신','P',['이동'],'[매 턴] 굴린 결과가 싫으면 1번 다시 굴림',{godDice:1});
 A('더블 마스터','P',['컨트롤'],'주사위 컨트롤 +30%p, 더블 다음 굴림은 컨트롤 확정',{ctrl:30,dblMaster:1});
-A('수배령','P',['방해'],'[액티브 · 2회] 상대와 숫자(1~6)를 정해 맞히면 무인도행, 틀리면 220만 지불',{act:'wanted'});
+A('수배령','P',['방해'],'[액티브 · 1회] 상대 1명을 정하고 주사위 2개의 홀/짝을 맞히면 그 상대는 무인도행, 틀리면 50만 지불',{act:'wanted'});
 A('블랙홀','P',['방해'],'[액티브 · 1회] 내 땅에 블랙홀 — 걸리면 통행료 ×2 + 무인도',{act:'blackhole'});
 A('대폭격','P',['방해'],'[액티브 · 1회] 상대 땅 건물 2단계 철거 (랜드마크 제외)',{act:'bomb'});
 A('지진 발생','P',['방해'],'[액티브 · 1회] 모든 상대 건물 1단계씩 붕괴 (랜드마크 제외)',{act:'quake'});
@@ -2711,7 +2711,7 @@ const ACT={
   half:{n:'🎲 반쪽 주사위',uses:3}, back:{n:'↩️ 역주행',uses:2}, tele:{n:'✨ 순간 이동',uses:2}, dblch:{n:'🎯 더블 찬스',uses:2}, world:{n:'✈️ 세계여행권',uses:1},
   blackout:{n:'🔌 정전',uses:2}, pull:{n:'🧲 끌어당기기',uses:1}, bagaji:{n:'🪣 바가지 씌우기',uses:2}, poop:{n:'💩 똥 투척',uses:2}, curse:{n:'🐈‍⬛ 고양이 저주',uses:1},
   swap:{n:'🔄 체인지',uses:1}, profit:{n:'💹 차익 실현',uses:1}, remodel:{n:'🔨 리모델링 업',uses:1}, festa:{n:'🎉 축제 유치',uses:1},
-  gacha:{n:'🎰 증강 뽑기',uses:1}, triple:{n:'🎲 트리플 다이스',uses:2}, fate:{n:'🔮 운명 조작',uses:1}, wanted:{n:'🚨 수배령',uses:2}, blackhole:{n:'🕳️ 블랙홀',uses:1},
+  gacha:{n:'🎰 증강 뽑기',uses:1}, triple:{n:'🎲 트리플 다이스',uses:2}, fate:{n:'🔮 운명 조작',uses:1}, wanted:{n:'🚨 수배령',uses:1}, blackhole:{n:'🕳️ 블랙홀',uses:1},
   bomb:{n:'💣 대폭격',uses:1}, quake:{n:'🌋 지진 발생',uses:1}, poopbomb:{n:'💩 똥폭탄',uses:1}, move:{n:'🏠 강제 이사',uses:1}, boss:{n:'👹 보스 강림',uses:1},
   taxbomb:{n:'💸 세금 폭탄',uses:1}, steal:{n:'🦹 증강 강탈',uses:1}, clone:{n:'🧬 복제',uses:1}, assetswap:{n:'⚖️ 자산 스왑',uses:1}, rewind:{n:'⏪ 시간 역행',uses:1},
   newtown:{n:'🏙️ 신도시 개발',uses:1}, tele2:{n:'🌀 순간이동 장인',uses:3}
@@ -2769,7 +2769,7 @@ function aiPickAct(p,av){
   if(has('poop')&&R()<0.3)return 'poop';
   if(has('curse')&&alive().some(q=>q!==p&&Object.keys(q.acts||{}).some(k=>q.acts[k].uses>0))&&R()<0.4)return 'curse';
   if(has('bagaji')&&R()<0.3)return 'bagaji';
-  if(has('wanted')&&R()<0.3)return 'wanted';
+  if(has('wanted')&&R()<0.5)return 'wanted';
   if(has('blackout')&&R()<0.3)return 'blackout';
   if(has('move')&&R()<0.15)return 'move';
   if(has('profit')&&p.cash<200)return 'profit';
@@ -2914,14 +2914,14 @@ async function useActive(p,k){
   if(k==='wanted'){
     const targets=alive().filter(q=>q!==p);
     let tg,num;
-    if(p.human){tg=G.players[await ask('🚨 수배령 — 누구를 노릴까요?',targets.map(q=>({label:q.name,v:q.id})))];num=await ask(`🚨 ${tg.name} 수배 — 숫자를 고르세요 (1~6)`,[1,2,3,4,5,6].map(x=>({label:String(x),v:x})))}
-    else{tg=targets.sort((a,b)=>asset(b)-asset(a))[0];num=rnd(6)+1}
-    spend();await S(`${tg.name} 수배! 숫자 ${num}`);
-    const d=rnd(6)+1;
-    log(`⚡ 🚨 ${pname(p)} 수배령! 대상 ${pname(tg)} · 선택 숫자 ${num}`);
-    await FX.dice(d,d);
-    if(d===num){await FX.banner('🚨 체포 성공!','warn');log(`🚨 주사위 ${d} — 적중! ${pname(tg)} 무인도로 연행`);await goIsland(tg);aiSay(tg,['억울합니다!!','이건 무효야','ㅠㅠ 감옥행'])}
-    else{log(`🚨 주사위 ${d} — 빗나감… ${pname(p)} 220만 지불`);toast(`수배 실패 (${d})`,'#ffb3b3');const v=await pay(p,220,null);G.pot+=v}
+    if(p.human){tg=G.players[await ask('🚨 수배령 — 누구를 노릴까요?',targets.map(q=>({label:q.name,v:q.id})))];num=await ask(`🚨 ${tg.name} 수배 — 주사위 2개 합은?`,[{label:'홀',v:1},{label:'짝',v:0}])}
+    else{tg=targets.sort((a,b)=>asset(b)-asset(a))[0];num=rnd(2)}
+    spend();await S(`${tg.name} 수배! ${num?'홀':'짝'} 선언`);
+    const d1=rnd(6)+1,d2=rnd(6)+1,d=d1+d2;
+    log(`⚡ 🚨 ${pname(p)} 수배령! 대상 ${pname(tg)} · ${num?'홀':'짝'} 선언`);
+    await FX.dice(d1,d2);
+    if(d%2===num){await FX.banner('🚨 체포 성공!','warn');log(`🚨 주사위 ${d1}+${d2}=${d} — 적중! ${pname(tg)} 무인도로 연행`);await goIsland(tg);aiSay(tg,['억울합니다!!','이건 무효야','ㅠㅠ 감옥행'])}
+    else{log(`🚨 주사위 ${d1}+${d2}=${d} — 빗나감… ${pname(p)} 50만 지불`);toast(`수배 실패 (${d})`,'#ffb3b3');const v=await pay(p,50,null);G.pot+=v}
     render();return null;
   }
   if(k==='blackhole'){
