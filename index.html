@@ -1083,6 +1083,27 @@ body{background:#8FD3FF}
 #board{grid-template-columns:118px 1fr 1fr 1fr .55fr 1fr 1fr 1fr 118px!important;grid-template-rows:118px 1fr 1fr 1fr 1fr .55fr 1fr 1fr 118px!important}
 #board #cell4 .nm,#board #cell20 .nm{font-size:15px!important;letter-spacing:-1px}
 #cell4 .sic,#cell20 .sic,#cell11 .sic,#cell29 .sic{transform:scale(.8)}
+
+/* ===== v49 ===== */
+/* 3 건물을 지어도 칸 높이가 늘지 않게 고정 */
+#board{grid-template-columns:118px minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.55fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 118px!important;grid-template-rows:118px minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.55fr) minmax(0,1fr) minmax(0,1fr) 118px!important}
+#board .cell{min-height:0!important;min-width:0!important;overflow:visible}
+#board .cell .bld3{height:36px!important;flex:0 0 36px}
+#board .cell .bld3 svg{max-height:38px;width:auto}
+#board .cell .bgw.lmk{height:38px!important;flex:0 0 38px}
+#board .cell .bgw.lmk svg{max-height:42px}
+#stage,#game{overflow:hidden}
+/* 2 총자산 */
+#side .pcard .passet{flex:0 0 auto;font-family:var(--disp);font-size:22px;color:#fff;-webkit-text-stroke:3px #2B2140;paint-order:stroke;white-space:nowrap;line-height:1;text-align:right}
+#side .pcard .passet small{display:block;font-family:inherit;font-size:11px;-webkit-text-stroke:0;color:#fff;opacity:.9;font-weight:800;text-shadow:0 1px 0 rgba(0,0,0,.4)}
+#side .pcard .pm{font-size:15px!important;opacity:.95;align-self:flex-end}
+/* 1 매각 선택 */
+.sellh{font-size:22px}.sellsub{font-size:14px;color:#495057;margin-top:2px}
+#pbtns .btn small{font-size:12px;opacity:.85}
+#board #cell11,#board #cell29{overflow:hidden!important;flex-direction:row!important;justify-content:center!important;gap:4px;padding:2px 4px!important}
+#board #cell11 .sic,#board #cell29 .sic{transform:scale(.7)!important;margin:0!important;flex:0 0 auto}
+#board #cell11 .nm,#board #cell29 .nm{font-size:15px!important;letter-spacing:-1px}
+#board #cell29 .price{display:none}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
@@ -1102,7 +1123,7 @@ body{background:#8FD3FF}
       <button class="btn gray" onclick="showHelp()">게임 방법</button>
       <button class="btn gray" onclick="showDex()">증강 · 시너지 도감</button>
     </div>
-    <div class="ver">v48</div>
+    <div class="ver">v49</div>
   </div>
 
   <div id="lobby" class="screen">
@@ -2028,6 +2049,7 @@ function render(){
   try{const sd=document.getElementById('side');let tb=document.getElementById('turnbar');if(sd&&!tb){tb=document.createElement('div');tb.id='turnbar';sd.prepend(tb)}const cp=cur();if(tb)setIf(tb,G.over?'🏁 게임 종료':`<span class="tbf">${tokFace(cp)}</span><b>${G.players.indexOf(cp)+1}번 ${escH(cp.name)}</b>${isMe(cp)?'<em>내 차례!</em>':'의 차례'}`),tb&&tb.style.setProperty('--pc',cp.color)}catch(e){}
   try{fitCellText()}catch(e){}
   try{renderRecent()}catch(e){}
+  try{G.players.forEach(q=>{const el=cardEl(q);if(!el)return;const top=el.querySelector('.top');if(!top)return;let a=top.querySelector('.passet');if(!a){a=document.createElement('span');a.className='passet';const pm=top.querySelector('.pm');pm?top.insertBefore(a,pm):top.appendChild(a)}setIf(a,`<small>총자산</small>${won(asset(q))}`)})}catch(e){}
   try{trackAssets();G.players.forEach(q=>{const el=cardEl(q);if(!el)return;const r=q.alive&&riskOf(q)>liquidOf(q);el.classList.toggle('risk',r);let b=el.querySelector('.riskTag');if(r&&!b){b=document.createElement('span');b.className='riskTag';b.textContent='⚠ 파산 위험';el.querySelector('.top').appendChild(b)}else if(!r&&b)b.remove()})}catch(e){}
   const cp=cur(),pct=Math.min(100,(G.round-1)/G.limit*100);
   const me=G.players.find(q=>isMe(q));
@@ -3229,6 +3251,21 @@ async function pay(p,amt,to){
 async function liquidate(p,need){
   const m=mods(p);const rate=0.5+m.sellRate/100;
   const own=G.cells.map((c,i)=>({c,i})).filter(x=>x.c.owner===p.id).sort((a,b)=>a.c.invested-b.c.invested);
+  const total=p.cash+own.reduce((a,x)=>a+Math.round(x.c.invested*rate),0);
+  if(p.human&&own.length&&total>=need){
+    await FX.banner('💸 돈이 부족해요!','warn');
+    while(p.cash<need){
+      const left=G.cells.map((c,i)=>({c,i})).filter(x=>x.c.owner===p.id);if(!left.length)break;
+      const i=await ask(`<div class="sellh">💸 <b>${won(need-p.cash)}</b> 부족해요 — 팔 땅을 고르세요</div><div class="sellsub">필요 ${won(need)} · 지금 현금 ${won(p.cash)} · 매각가는 투자액의 ${Math.round(rate*100)}%</div>`,
+        left.map(x=>{const v=Math.round(x.c.invested*rate);return{label:`<b>${CELLS[x.i].n}</b> <small>${LV_NAMES[x.c.level]}</small><br>+${won(v)}`,v:x.i,cls:v>=need-p.cash?'gold':''}}));
+      const c=G.cells[i];if(!c||c.owner!==p.id)continue;
+      const v=Math.round(c.invested*rate);p.cash+=v;
+      log(`${pname(p)} 💸 ${CELLS[i].n} 매각 (+${won(v)})`);floatAt(i,'+'+v,'#7dff8a');
+      freeLand(i);render();await FX.stamp(i,'매각');await auctionHook(p,i);
+    }
+    render();return;
+  }
+  if(p.human&&total<need&&own.length){await FX.banner('☠️ 땅을 다 팔아도 부족해요','warn')}
   for(const {c,i} of own){
     if(p.cash>=need)break;
     const v=Math.round(c.invested*rate);p.cash+=v;
