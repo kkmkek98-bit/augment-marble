@@ -1130,6 +1130,10 @@ body{background:#8FD3FF}
 .gx.rec{background:#FFE066}.gx.sell{background:#FF922B;color:#fff}.gx.bust{background:#E03131;color:#fff}
 .actbar .btn.hint{box-shadow:0 0 0 3px #FFD43B,0 0 18px 4px rgba(255,212,59,.9),0 4px 0 #2B2140!important;animation:hrec .9s ease-in-out infinite alternate}
 .actbar .btn em{display:block;font-style:normal;font-size:11px;color:#B07D00;font-weight:900}
+#bmOverlay{position:absolute;inset:0;z-index:150;display:none;align-items:center;justify-content:center;background:rgba(43,33,64,.45)}
+#bmOverlay.on{display:flex}
+#bmOverlay .bmodal{transform:scale(1.15)}
+.bmwait{font-size:18px;font-weight:800;color:#495057}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
@@ -1149,7 +1153,7 @@ body{background:#8FD3FF}
       <button class="btn gray" onclick="showHelp()">게임 방법</button>
       <button class="btn gray" onclick="showDex()">증강 · 시너지 도감</button>
     </div>
-    <div class="ver">v53</div>
+    <div class="ver">v54</div>
   </div>
 
   <div id="lobby" class="screen">
@@ -3061,7 +3065,7 @@ function buildModalHTML(p,i,fresh,maxLv){
   </div>`;
 }
 function bmPick(v){
-  const md=document.querySelector('#ptext .bmodal');if(!md)return;const d=JSON.parse(md.dataset.bm);let sel=+md.dataset.sel;
+  const md=document.querySelector('#bmOverlay .bmodal');if(!md)return;const d=JSON.parse(md.dataset.bm);let sel=+md.dataset.sel;
   if(v==='x'){const b=document.querySelector('#pbtns [data-bmv="-1"]');if(b)b.closest('button').click();return}
   if(v==='buy'){if(d.tot[sel]>d.cash)return;const b=document.querySelector(`#pbtns [data-bmv="${sel}"]`);if(b)b.closest('button').click();return}
   const card=md.querySelector(`.bm-card[data-lv="${v}"]`);if(!card||card.classList.contains('lock')||card.classList.contains('owned')||card.classList.contains('fixed'))return;
@@ -3077,7 +3081,11 @@ function bmRender(md){
   const nothing=(!d.fresh&&sel<=d.cur);bt.disabled=cost>d.cash||nothing;bt.querySelector('.bm-bl').textContent=cost>d.cash?'현금 부족':d.fresh?'구매':'건설';
   const toll=d.tour?Math.round(d.price*0.5*d.tourCnt):Math.round(d.price*d.k[Math.max(sel,0)]);md.querySelector('.bm-toll').textContent=won(toll);
 }
-const _bmObs=new MutationObserver(()=>{const md=document.querySelector('#ptext .bmodal');if(md&&!md._init){md._init=1;bmRender(md)}});
+const _bmObs=new MutationObserver(()=>{
+  const md=document.querySelector('#ptext .bmodal');
+  if(md&&!md._init){md._init=1;let ov=document.getElementById('bmOverlay');if(!ov){ov=document.createElement('div');ov.id='bmOverlay';STAGE().appendChild(ov)}ov.innerHTML='';ov.appendChild(md);ov.classList.add('on');bmRender(md);document.getElementById('ptext').innerHTML='<div class="bmwait">🏗️ 건설 창에서 골라 주세요</div>'}
+  const ov=document.getElementById('bmOverlay');if(ov&&ov.classList.contains('on')&&!document.querySelector('#pbtns .bmh')){ov.classList.remove('on');ov.innerHTML=''}
+});
 window.addEventListener('load',()=>{const t=document.getElementById('stage');if(t)_bmObs.observe(t,{childList:true,subtree:true})});
 /** 내가 고를 게 없을 때(AI·상대 차례) 가운데 창에 최근 일 요약 */
 function renderRecent(){
