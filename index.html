@@ -1134,6 +1134,7 @@ body{background:#8FD3FF}
 #bmOverlay.on{display:flex}
 #bmOverlay .bmodal{transform:scale(1.15)}
 .bmwait{font-size:18px;font-weight:800;color:#495057}
+#tokLayer .tok.zoom{filter:drop-shadow(0 0 10px #74C0FC) drop-shadow(0 0 4px #fff)!important}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
@@ -1153,7 +1154,7 @@ body{background:#8FD3FF}
       <button class="btn gray" onclick="showHelp()">게임 방법</button>
       <button class="btn gray" onclick="showDex()">증강 · 시너지 도감</button>
     </div>
-    <div class="ver">v56</div>
+    <div class="ver">v57</div>
   </div>
 
   <div id="lobby" class="screen">
@@ -2802,7 +2803,7 @@ async function useActive(p,k){
   if(k==='world'){
     const dest=p.human?await pickCell(p,CELLS.map((c,i)=>i).filter(i=>i!==p.pos),'✈️ 세계여행 — 갈 칸을 클릭하세요'):await chooseExpress(p);
     spend();await S(`${CELLS[dest].n}(으)로!`);log(`⚡ ✈️ ${pname(p)} 세계여행 → ${CELLS[dest].n}`);
-    if(dest<p.pos)passStart(p);p.pos=dest;await FX.fly(p,true);await resolve(p);return{mode:'done'};
+    await zoomTo(p,dest);await resolve(p);return{mode:'done'};
   }
   if(k==='rewind'){spend();const from=p.pos;p.pos=p.lastPos;await S(`${CELLS[from].n} → ${CELLS[p.pos].n}`);await FX.fly(p,true);log(`⚡ ⏪ ${pname(p)} 시간 역행 → ${CELLS[p.pos].n}`);render();return null}
   if(k==='gacha'){spend();await S('프리즘 3택1!');await doPick(p,true,'P');return null}
@@ -3227,8 +3228,7 @@ async function takeTurn(p){
     p.express=false;
     const dest=await chooseExpress(p);
     log(`${pname(p)} 🚀 우주여행으로 <b>${CELLS[dest].n}</b>(으)로 이동`);
-    if(dest<p.pos)passStart(p);
-    p.pos=dest;await FX.fly(p,true);await resolve(p);return;
+    await zoomTo(p,dest);await resolve(p);return;
   }
   if(p.skip>0){p.skip--;log(`💩 ${pname(p)} 이번 턴은 쉽니다`);toast(`💩 ${p.name} 휴식`,'#e0c9a6');await sleep(400);return}
   p.lastPos=p._turnStart;p._turnStart=p.pos;
@@ -3284,6 +3284,9 @@ async function takeTurn(p){
 }
 
 async function moveSteps(p,n){FX.moveHint(p.id,n,(p.pos+n)%N);for(let k=0;k<n;k++){p.pos=(p.pos+1)%N;if(p.pos===0)passStart(p);renderCells();await FX.hop(p,150)}render()}
+/** 우주여행·세계여행: 앞으로 빠르게 달려서 이동 (출발 칸 지나면 월급) */
+async function zoomTo(p,dest){if(dest===p.pos)return;const t=document.getElementById('tok'+p.id);if(t)t.classList.add('zoom');FX.mini(p,'🚀 우주여행','S',CELLS[dest].n+'(으)로 출발!');
+  while(p.pos!==dest){p.pos=(p.pos+1)%N;if(p.pos===0)passStart(p);renderCells();await FX.hop(p,FAST?25:55)}if(t)t.classList.remove('zoom');render()}
 async function moveTo(p,dest){while(p.pos!==dest){p.pos=(p.pos+1)%N;if(p.pos===0)passStart(p);renderCells();await FX.hop(p,90)}render()}
 async function goIsland(p){
   p.pos=8;await FX.fly(p,false);const m=mods(p);
