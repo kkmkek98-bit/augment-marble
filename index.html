@@ -1153,7 +1153,7 @@ body{background:#8FD3FF}
       <button class="btn gray" onclick="showHelp()">게임 방법</button>
       <button class="btn gray" onclick="showDex()">증강 · 시너지 도감</button>
     </div>
-    <div class="ver">v54</div>
+    <div class="ver">v55</div>
   </div>
 
   <div id="lobby" class="screen">
@@ -1797,7 +1797,7 @@ const LV_NAMES=['땅','별장','빌딩','호텔','랜드마크'];
 const LV_IC=['','🏠','🏢','🏨','🗼'];
 const BUILD_K=[0,0.5,0.75,1.0,1.25];
 const TOLL_K=[0.4,0.9,1.7,2.7,4.0];
-const START_CASH=800, SALARY=200, QA_FINE=120, ISLAND_TURNS=2, MAX_PICKS=5;
+const START_CASH=1200, SALARY=300, QA_FINE=120, ISLAND_TURNS=2, MAX_PICKS=5;
 const TIER_NAME={S:'실버',G:'골드',P:'프리즘'};
 const TIER_P=[[70,27,3],[55,38,7],[40,48,12],[30,52,18],[20,55,25]];
 
@@ -1935,7 +1935,7 @@ const KEYS=[
  {n:'복권 당첨',d:'은행에서 150만 획득',good:1,w:8,f:async p=>{gain(p,150)}},
  {n:'장학금',d:'은행에서 90만 획득',good:1,w:8,f:async p=>{gain(p,90)}},
  {n:'노벨상 수상',d:'은행에서 300만 획득',good:1,w:2,f:async p=>{gain(p,300)}},
- {n:'보너스 월급',d:'월급(200만)을 한 번 더 받음',good:1,w:4,f:async p=>{gain(p,SALARY)}},
+ {n:'보너스 월급',d:'월급(300만)을 한 번 더 받음',good:1,w:4,f:async p=>{gain(p,SALARY)}},
  {n:'생일 축하',d:'다른 모든 플레이어에게 50만씩 받음',good:1,w:5,f:async p=>{for(const q of alive())if(q!==p)await pay(q,50,p)}},
  {n:'고속버스 귀향',d:'출발 칸으로 이동 (월급 지급)',good:1,w:5,f:async p=>{await moveTo(p,0)}},
  {n:'앞으로 3칸',d:'3칸 앞으로 이동',good:1,w:4,f:async p=>{await moveSteps(p,3);await resolve(p)}},
